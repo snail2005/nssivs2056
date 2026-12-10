@@ -1579,8 +1579,38 @@
       const unit = unitSelect.value.trim();
       const entered = passInput.value.trim();
       if (!unit || !entered) return false;
-      const expected = getUnitPasscodeInfo(unit).passcode;
-      return entered === expected;
+      const passInfo = getUnitPasscodeInfo(unit);
+      if (passInfo.isDefault && entered === DEFAULT_UNIT_PASSCODE) {
+        return false;
+      }
+      return entered === passInfo.passcode;
+    }
+
+    function maybePromptInitialPasscodeChange() {
+      const unit = (document.getElementById('className')?.value || '').trim();
+      const applicant = (document.getElementById('applicant')?.value || '').trim();
+      const entered = (document.getElementById('unitPasscode')?.value || '').trim();
+      if (!unit || !applicant || entered !== DEFAULT_UNIT_PASSCODE) return;
+
+      const passInfo = getUnitPasscodeInfo(unit);
+      if (!passInfo.isDefault) return;
+
+      const modal = document.getElementById('changePasscodeModal');
+      if (!modal || !modal.classList.contains('hidden')) return;
+
+      state.pendingChangePasscodeUnit = unit;
+      const sub = document.getElementById('changePasscodeModalSubtitle');
+      if (sub) {
+        sub.textContent = `【${unit}】（申請人：${applicant}）首次使用預設通關密語登入，請立即設定貴單位專屬新密碼，完成後即可填寫請領項目數量並送出。`;
+      }
+      const newInp = document.getElementById('newUnitPasscodeInput');
+      const confirmInp = document.getElementById('confirmUnitPasscodeInput');
+      if (newInp) newInp.value = '';
+      if (confirmInp) confirmInp.value = '';
+      document.getElementById('changePasscodeError')?.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => newInp?.focus(), 50);
     }
 
     function getAppExpirationInfo(app) {
@@ -2047,6 +2077,26 @@
       updateSelectedTotals();
     }
 
+    function resetApplicantBasicFields() {
+      const classSelect = document.getElementById('className');
+      const applicantInput = document.getElementById('applicant');
+      const passInput = document.getElementById('unitPasscode');
+      const togglePassBtn = document.getElementById('togglePasscodeVisibilityBtn');
+
+      if (classSelect) classSelect.value = '';
+      if (applicantInput) applicantInput.value = '';
+      if (passInput) {
+        passInput.value = '';
+        passInput.type = 'password';
+      }
+      if (togglePassBtn) togglePassBtn.textContent = '顯示';
+
+      document.getElementById('err-className')?.classList.add('hidden');
+      document.getElementById('err-applicant')?.classList.add('hidden');
+      document.getElementById('err-unitPasscode')?.classList.add('hidden');
+      updateItemsSectionLockState();
+    }
+
     function finalizeApplicationSubmission(payload) {
       const now = Date.now();
       const newApp = {
@@ -2065,6 +2115,7 @@
       state.applications.unshift(newApp);
       persistStateToStorage(true);
       clearFormInputs();
+      resetApplicantBasicFields();
       renderAllViews();
 
       const modal = document.getElementById('submitSuccessModal');
@@ -2325,8 +2376,8 @@
       }
     }
 
-    function openPrintWindow(title, bodyHtml) {
-      const win = window.open('', '_blank', 'width=980,height=780');
+    function openPrintWindow(title, bodyHtml, isLandscape = false) {
+      const win = window.open('', '_blank', 'width=1120,height=800');
       if (!win) {
         showToast('瀏覽器阻擋了列印視窗，請允許彈出視窗後再試', 'warning');
         return;
@@ -2338,6 +2389,7 @@
   <meta charset="UTF-8" />
   <title>${escapeHtml(title)}</title>
   <style>
+    ${isLandscape ? '@page { size: A4 landscape; margin: 8mm; }' : '@page { size: A4 portrait; margin: 10mm; }'}
     * { box-sizing: border-box; }
     body {
       font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
@@ -2354,6 +2406,10 @@
     th, td { border: 1px solid #94a3b8; padding: 6px 8px; vertical-align: middle; }
     th { background: #e2e8f0; font-weight: 700; text-align: center; }
     td:last-child, th:last-child { border-right: 1.5px solid #64748b !important; }
+    .matrix-print-table { font-size: 9.5px; table-layout: fixed; }
+    .matrix-print-table th, .matrix-print-table td { padding: 3px 2px; text-align: center; word-break: break-all; }
+    .matrix-print-table th:first-child, .matrix-print-table td:first-child { width: 54px; text-align: left; padding-left: 4px; font-weight: 700; }
+    .matrix-print-table th:last-child, .matrix-print-table td:last-child { width: 38px; font-weight: 700; }
     .meta-table td { background: #f8fafc; }
     .meta-label { font-weight: 700; width: 15%; background: #eef2f6 !important; }
     .notice-box { margin-top: 10px; padding: 7px 10px; border-radius: 6px; border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; font-size: 11.5px; font-weight: 700; display: flex; justify-content: space-between; }
@@ -2361,7 +2417,7 @@
     .sign-box { border-bottom: 1.5px solid #334155; padding-bottom: 28px; }
     .page-break { page-break-after: always; }
     @media print {
-      body { padding: 8mm 10mm; }
+      body { padding: 4mm 6mm; }
       .no-print-bar { display: none !important; }
     }
   </style>
@@ -2627,7 +2683,157 @@
     }
 
     function printSummaryReport() {
-      window.print();
+      const stats = computePickedItemStats();
+      const totalApps = state.applications.length;
+      const appliedUnitsCount = new Set(state.applications.map(a => a.className)).size;
+      let grandTotal = 0;
+      CLEANING_ITEMS.forEach(it => {
+        grandTotal += (stats[it.id]?.totalQty || 0);
+      });
+
+      if (state.summaryViewMode === 'matrix') {
+        const targetUnits = state.matrixClassFilter === 'ONLY_APPLIED'
+          ? CLASSES.filter(u => state.applications.some(a => a.className === u))
+          : CLASSES;
+
+        const filterText = state.matrixClassFilter === 'ONLY_APPLIED'
+          ? `僅顯示有申請之單位（共 ${targetUnits.length} 單位）`
+          : `全部班級／處室／科別（共 ${targetUnits.length} 單位）`;
+
+        const colTotals = {};
+        CLEANING_ITEMS.forEach(it => { colTotals[it.id] = 0; });
+
+        const headerCells = CLEANING_ITEMS.map(it => `<th title="${escapeHtml(it.name)}">#${it.id}</th>`).join('');
+        const bodyRows = targetUnits.map((unit, idx) => {
+          let rowSum = 0;
+          const cells = CLEANING_ITEMS.map(it => {
+            const qty = stats[it.id]?.unitQtyMap?.[unit] || 0;
+            rowSum += qty;
+            colTotals[it.id] += qty;
+            return `<td style="${qty > 0 ? 'background:#dcfce7;color:#166534;font-weight:700;' : 'color:#94a3b8;'}">${qty || '·'}</td>`;
+          }).join('');
+          const rowBg = idx % 2 === 1 ? 'background:#f8fafc;' : '';
+          return `
+            <tr style="${rowBg}">
+              <td>${escapeHtml(unit)}</td>
+              ${cells}
+              <td style="background:#ecfdf5;color:#047857;">${rowSum}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const footerCells = CLEANING_ITEMS.map(it => `<td>${colTotals[it.id]}</td>`).join('');
+        const itemLegend = CLEANING_ITEMS.map(it => `#${it.id} ${escapeHtml(it.name)}`).join(' ｜ ');
+
+        const bodyHtml = `
+          <h1>掃地用具數量統計總表（班級×掃具交叉表）</h1>
+          <div class="subtitle">學務處衛生組 · 僅統計各申請單已勾選「已領取」之核定數量</div>
+          <table class="meta-table" style="margin-top:4px;font-size:11px;">
+            <tr>
+              <td class="meta-label">統計範圍</td>
+              <td style="font-weight:700;">${escapeHtml(filterText)}</td>
+              <td class="meta-label">已領取總件數</td>
+              <td><strong style="color:#047857;">${grandTotal} 件</strong>（累計 ${totalApps} 筆申請單 ／ ${appliedUnitsCount} 單位）</td>
+              <td class="meta-label">列印時間</td>
+              <td>${new Date().toLocaleString('zh-TW')}</td>
+            </tr>
+          </table>
+          <table class="matrix-print-table">
+            <thead>
+              <tr>
+                <th>班級/單位</th>
+                ${headerCells}
+                <th style="background:#d1fae5;color:#065f46;">合計</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bodyRows}
+            </tbody>
+            <tfoot>
+              <tr style="background:#ecfdf5;font-weight:700;">
+                <td>全校總計</td>
+                ${footerCells}
+                <td style="color:#047857;">${grandTotal}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <div style="margin-top:8px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;font-size:9px;color:#475569;line-height:1.45;">
+            <strong>項目編號對照：</strong>${itemLegend}
+          </div>
+          <div class="sign-grid" style="margin-top:14px;">
+            <div class="sign-box">承辦人簽章：</div>
+            <div class="sign-box">衛生組長核章：</div>
+            <div class="sign-box">學務主任核章：</div>
+          </div>
+        `;
+        openPrintWindow('掃地用具數量統計總表_班級交叉表', bodyHtml, true);
+        return;
+      }
+
+      // 品項總表＋班級明細模式列印
+      const itemRows = CLEANING_ITEMS.map(item => {
+        const st = stats[item.id] || { totalQty: 0, units: new Set(), unitQtyMap: {} };
+        const entries = Object.entries(st.unitQtyMap);
+        const detailText = entries.length > 0
+          ? entries.map(([u, q]) => `${escapeHtml(u)}(${q})`).join('、')
+          : '—';
+        return `
+          <tr>
+            <td style="text-align:center;font-weight:700;">#${item.id}</td>
+            <td style="font-weight:700;">${escapeHtml(item.name)}${item.note ? ` <span style="color:#be123c;font-size:11px;">${escapeHtml(item.note)}</span>` : ''}</td>
+            <td style="text-align:center;font-weight:700;${st.totalQty > 0 ? 'color:#047857;' : 'color:#94a3b8;'}">${st.totalQty}</td>
+            <td style="text-align:center;">${st.units.size}</td>
+            <td style="font-size:11px;line-height:1.45;">${detailText}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const bodyHtml = `
+        <h1>掃地用具數量統計總表（品項總表＋班級明細）</h1>
+        <div class="subtitle">學務處衛生組 · 僅統計各申請單已勾選「已領取」之核定數量</div>
+        <table class="meta-table">
+          <tr>
+            <td class="meta-label">累計申請單數</td>
+            <td><strong>${totalApps} 筆</strong>（已申請 ${appliedUnitsCount} / ${CLASSES.length} 單位）</td>
+            <td class="meta-label">全校已領取總件數</td>
+            <td><strong style="color:#047857;">${grandTotal} 件</strong></td>
+          </tr>
+          <tr>
+            <td class="meta-label">統計基準</td>
+            <td>已勾選「已領取」且未逾 7 日作廢之核定數量</td>
+            <td class="meta-label">列印時間</td>
+            <td>${new Date().toLocaleString('zh-TW')}</td>
+          </tr>
+        </table>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:8%;">項目</th>
+              <th style="width:32%;">掃具名稱與領用說明</th>
+              <th style="width:11%;">已領總量</th>
+              <th style="width:11%;">領用單位數</th>
+              <th style="width:38%;">各班級 / 處室 / 科別領用明細</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itemRows}
+          </tbody>
+          <tfoot>
+            <tr style="background:#ecfdf5;font-weight:700;">
+              <td colspan="2" style="text-align:right;">全校各用具已領取總件數：</td>
+              <td style="text-align:center;color:#047857;">${grandTotal} 件</td>
+              <td style="text-align:center;">${appliedUnitsCount} 單位</td>
+              <td style="font-weight:400;font-size:11px;color:#475569;">學務處衛生組彙整</td>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="sign-grid">
+          <div class="sign-box">承辦人簽章：</div>
+          <div class="sign-box">衛生組長核章：</div>
+          <div class="sign-box">學務主任核章：</div>
+        </div>
+      `;
+      openPrintWindow('掃地用具數量統計總表_品項明細', bodyHtml, false);
     }
 
     function exportSummaryCsv() {
@@ -3151,14 +3357,19 @@
         btn.addEventListener('click', () => switchNestSubtab(btn.dataset.nestSubtab));
       });
 
-      // 班級與通關密碼驗證監聽
+      // 班級、申請人與通關密碼驗證監聽
       document.getElementById('className')?.addEventListener('change', () => {
         updateItemsSectionLockState();
         renderApplyItemsTable();
+        maybePromptInitialPasscodeChange();
+      });
+      document.getElementById('applicant')?.addEventListener('input', () => {
+        maybePromptInitialPasscodeChange();
       });
       document.getElementById('unitPasscode')?.addEventListener('input', () => {
         updateItemsSectionLockState();
         renderApplyItemsTable();
+        maybePromptInitialPasscodeChange();
       });
       document.getElementById('togglePasscodeVisibilityBtn')?.addEventListener('click', (e) => {
         const inp = document.getElementById('unitPasscode');
@@ -3216,6 +3427,12 @@
         const modal = document.getElementById('changePasscodeModal');
         modal?.classList.add('hidden');
         modal?.classList.remove('flex');
+        const passInput = document.getElementById('unitPasscode');
+        if (passInput && passInput.value.trim() === DEFAULT_UNIT_PASSCODE) {
+          passInput.value = '';
+        }
+        updateItemsSectionLockState();
+        renderApplyItemsTable();
       });
       document.getElementById('changePasscodeConfirmBtn')?.addEventListener('click', () => {
         const p1 = (document.getElementById('newUnitPasscodeInput')?.value || '').trim();
@@ -3236,19 +3453,22 @@
           return;
         }
         const unit = state.pendingChangePasscodeUnit;
+        const applicantName = (document.getElementById('applicant')?.value || '').trim();
         state.unitPasscodes[unit] = {
           passcode: p1,
           isDefault: false,
           updatedAt: new Date().toLocaleString('zh-TW'),
           updatedTimestamp: Date.now(),
-          updatedBy: state.pendingSubmissionPayload?.applicant || ''
+          updatedBy: state.pendingSubmissionPayload?.applicant || applicantName
         };
         const passInput = document.getElementById('unitPasscode');
         if (passInput) passInput.value = p1;
         const modal = document.getElementById('changePasscodeModal');
         modal?.classList.add('hidden');
         modal?.classList.remove('flex');
-        showToast(`已成功變更【${unit}】通關密碼並回饋至衛生組`);
+        updateItemsSectionLockState();
+        renderApplyItemsTable();
+        showToast(`已成功變更【${unit}】通關密碼並同步至衛生組，請開始填寫請領項目數量`);
         if (state.pendingSubmissionPayload) {
           const payload = state.pendingSubmissionPayload;
           state.pendingSubmissionPayload = null;
@@ -3406,10 +3626,20 @@
 
       // 統計總表視圖與匯出
       document.getElementById('viewModeItemSummary')?.addEventListener('click', () => {
+        state.summaryViewMode = 'item';
+        const btnItem = document.getElementById('viewModeItemSummary');
+        const btnMatrix = document.getElementById('viewModeMatrix');
+        if (btnItem) btnItem.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-emerald-700 shadow-sm transition';
+        if (btnMatrix) btnMatrix.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
         document.getElementById('summaryItemView')?.classList.remove('hidden');
         document.getElementById('summaryMatrixView')?.classList.add('hidden');
       });
       document.getElementById('viewModeMatrix')?.addEventListener('click', () => {
+        state.summaryViewMode = 'matrix';
+        const btnItem = document.getElementById('viewModeItemSummary');
+        const btnMatrix = document.getElementById('viewModeMatrix');
+        if (btnMatrix) btnMatrix.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-emerald-700 shadow-sm transition';
+        if (btnItem) btnItem.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
         document.getElementById('summaryItemView')?.classList.add('hidden');
         document.getElementById('summaryMatrixView')?.classList.remove('hidden');
       });
