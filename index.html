@@ -733,6 +733,10 @@
                 <span id="rtdbStatusBadge" class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200">
                   尚未連線即時資料庫
                 </span>
+                <span id="rtdbHeaderLastSyncBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-500 border border-stone-200">
+                  <span>🕒 最後同步時間：</span>
+                  <strong id="rtdbHeaderLastSyncTime" class="font-mono font-semibold text-stone-700">--:--:--</strong>
+                </span>
               </div>
               <p class="text-xs sm:text-sm text-stone-500">
                 貼上專案設定 JSON（需包含 <code class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-700 font-mono text-xs">databaseURL</code>），即可透過 Realtime Database 進行跨裝置雙向資料即時同步與手動立即同步。
@@ -1452,9 +1456,11 @@
     const DEFAULT_SUBMIT_POPUP_MESSAGE = '請領時間為每週一、三、五的午休時段至衛生組領取';
     const DEFAULT_UNIT_PASSCODE = '0000';
     const DEFAULT_HYGIENE_NOTICE = '1. 班級於[color=#e11d48]請領當日早上10前提出申請[/color]，將由衛生組列印請領單，並憑單依時間[color=#e11d48](每週一、三、五午休時間)[/color]內領取掃地用具。\n2. 垃圾袋(小型)一次限領 30 只。\n3. 登入密碼忘記時，請洽衛生組。';
+    const LOCAL_PERSIST_KEY = 'nssivs_cleaning_system_full_state_v1';
 
     const state = {
       applications: [], // 每筆結構：{ id, applyDate, className, applicant, items: { [itemId]: qty }, approvedItems: { [itemId]: qty }, createdAt }
+      deletedAppIds: [], // 記錄已刪除之申請單單號，避免跨裝置合併時誤還原
       expandedItemIds: new Set([11, 18, 24]), // 預設展開有特殊備註或常見的項目
       summaryViewMode: 'item', // 'item' | 'matrix'
       matrixClassFilter: 'ALL',
@@ -1485,7 +1491,8 @@
       rtdbLastSyncTime: '',
       rtdbEventSource: null,
       rtdbIsApplyingRemote: false,
-      rtdbPushTimer: null
+      rtdbPushTimer: null,
+      lastLocalMutatedAt: 0
     };
 
     function parseRtdbConfigInput(rawText) {
@@ -1536,6 +1543,7 @@
     function buildSyncSnapshotPayload() {
       return {
         applications: state.applications,
+        deletedAppIds: state.deletedAppIds,
         cleaningItems: CLEANING_ITEMS,
         hygieneNotice: state.hygieneNotice,
         hygieneNoticeUpdatedAt: state.hygieneNoticeUpdatedAt,
@@ -1543,16 +1551,123 @@
         submitPopupMessage: state.submitPopupMessage,
         submitPopupUpdatedAt: state.submitPopupUpdatedAt,
         unitPasscodes: state.unitPasscodes,
-        updatedAt: Date.now()
+        updatedAt: state.lastLocalMutatedAt || Date.now()
       };
+    }
+
+    function persistFullStateToLocal() {
+      if (state.rtdbIsApplyingRemote) return;
+      try {
+        const snapshot = {
+          ...buildSyncSnapshotPayload(),
+          rtdbRawText: state.rtdbRawText,
+          rtdbPath: state.rtdbPath,
+          rtdbConnected: state.rtdbConnected
+        };
+        localStorage.setItem(LOCAL_PERSIST_KEY, JSON.stringify(snapshot));
+      } catch (_) {}
+    }
+
+    function restoreFullStateFromLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_PERSIST_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== 'object') return false;
+
+        if (Array.isArray(saved.applications)) {
+          state.applications = saved.applications;
+        }
+        if (Array.isArray(saved.deletedAppIds)) {
+          state.deletedAppIds = saved.deletedAppIds;
+        }
+        if (Array.isArray(saved.cleaningItems) && saved.cleaningItems.length > 0) {
+          CLEANING_ITEMS.splice(0, CLEANING_ITEMS.length, ...saved.cleaningItems);
+        }
+        if (typeof saved.hygieneNotice === 'string') {
+          state.hygieneNotice = saved.hygieneNotice;
+        }
+        if (typeof saved.hygieneNoticeUpdatedAt === 'string') {
+          state.hygieneNoticeUpdatedAt = saved.hygieneNoticeUpdatedAt;
+        }
+        if (typeof saved.submitPopupTitle === 'string') {
+          state.submitPopupTitle = saved.submitPopupTitle;
+        }
+        if (typeof saved.submitPopupMessage === 'string') {
+          state.submitPopupMessage = saved.submitPopupMessage;
+        }
+        if (typeof saved.submitPopupUpdatedAt === 'string') {
+          state.submitPopupUpdatedAt = saved.submitPopupUpdatedAt;
+        }
+        if (saved.unitPasscodes && typeof saved.unitPasscodes === 'object') {
+          state.unitPasscodes = saved.unitPasscodes;
+        }
+        if (typeof saved.updatedAt === 'number') {
+          state.lastLocalMutatedAt = saved.updatedAt;
+        }
+        if (typeof saved.rtdbRawText === 'string' && saved.rtdbRawText.trim()) {
+          state.rtdbRawText = saved.rtdbRawText;
+          const parsedCfg = parseRtdbConfigInput(saved.rtdbRawText);
+          if (parsedCfg && parsedCfg.databaseURL) {
+            state.rtdbConfig = parsedCfg;
+            state.rtdbPath = normalizeRtdbPath(saved.rtdbPath || 'nssivs-cleaning');
+            state.rtdbConnected = Boolean(saved.rtdbConnected);
+          }
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function mergeApplicationsComplete(localApps = [], remoteApps = [], deletedIds = []) {
+      const deletedSet = new Set(deletedIds || []);
+      const mergedMap = new Map();
+
+      const pickNewerApp = (a, b) => {
+        if (!a) return b;
+        if (!b) return a;
+        const tsA = Number(a.updatedAt) || Date.parse(a.createdAt || '') || 0;
+        const tsB = Number(b.updatedAt) || Date.parse(b.createdAt || '') || 0;
+        return tsB >= tsA ? b : a;
+      };
+
+      localApps.forEach(app => {
+        if (app && app.id && !deletedSet.has(app.id)) {
+          mergedMap.set(app.id, app);
+        }
+      });
+
+      remoteApps.forEach(app => {
+        if (app && app.id && !deletedSet.has(app.id)) {
+          const existing = mergedMap.get(app.id);
+          mergedMap.set(app.id, pickNewerApp(existing, app));
+        }
+      });
+
+      return Array.from(mergedMap.values()).sort((a, b) => {
+        const tA = Date.parse(a.createdAt || '') || 0;
+        const tB = Date.parse(b.createdAt || '') || 0;
+        return tB - tA;
+      });
     }
 
     function applyRemoteSyncSnapshot(remoteData) {
       if (!remoteData || typeof remoteData !== 'object') return;
       state.rtdbIsApplyingRemote = true;
       try {
+        const mergedDeletedIds = Array.from(new Set([
+          ...(Array.isArray(state.deletedAppIds) ? state.deletedAppIds : []),
+          ...(Array.isArray(remoteData.deletedAppIds) ? remoteData.deletedAppIds : [])
+        ])).slice(-200);
+        state.deletedAppIds = mergedDeletedIds;
+
         if (Array.isArray(remoteData.applications)) {
-          state.applications = remoteData.applications;
+          state.applications = mergeApplicationsComplete(
+            state.applications,
+            remoteData.applications,
+            mergedDeletedIds
+          );
         }
         if (Array.isArray(remoteData.cleaningItems) && remoteData.cleaningItems.length > 0) {
           CLEANING_ITEMS.splice(0, CLEANING_ITEMS.length, ...remoteData.cleaningItems);
@@ -1573,11 +1688,22 @@
           state.submitPopupUpdatedAt = remoteData.submitPopupUpdatedAt;
         }
         if (remoteData.unitPasscodes && typeof remoteData.unitPasscodes === 'object') {
-          state.unitPasscodes = remoteData.unitPasscodes;
+          state.unitPasscodes = {
+            ...state.unitPasscodes,
+            ...remoteData.unitPasscodes
+          };
         }
         state.rtdbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        try {
+          localStorage.setItem(LOCAL_PERSIST_KEY, JSON.stringify({
+            ...buildSyncSnapshotPayload(),
+            rtdbRawText: state.rtdbRawText,
+            rtdbPath: state.rtdbPath,
+            rtdbConnected: state.rtdbConnected
+          }));
+        } catch (_) {}
         renderItemsTable();
-        refreshAllViews();
+        refreshAllViews(true);
       } finally {
         state.rtdbIsApplyingRemote = false;
       }
@@ -1585,6 +1711,8 @@
 
     function renderRealtimeSyncPanel() {
       const badgeEl = document.getElementById('rtdbStatusBadge');
+      const headerSyncBadgeEl = document.getElementById('rtdbHeaderLastSyncBadge');
+      const headerSyncTimeEl = document.getElementById('rtdbHeaderLastSyncTime');
       const engineEl = document.getElementById('rtdbEngineLabel');
       const timeEl = document.getElementById('rtdbLastSyncTimeLabel');
       const urlEl = document.getElementById('rtdbActiveUrlLabel');
@@ -1599,23 +1727,39 @@
       }
 
       if (state.rtdbConnected && state.rtdbConfig?.databaseURL) {
+        const displayTime = state.rtdbLastSyncTime || new Date().toLocaleTimeString('zh-TW', { hour12: false });
         if (badgeEl) {
           badgeEl.textContent = '已連線即時資料庫';
           badgeEl.className = 'inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
         }
+        if (headerSyncBadgeEl) {
+          headerSyncBadgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+        }
+        if (headerSyncTimeEl) {
+          headerSyncTimeEl.textContent = displayTime;
+          headerSyncTimeEl.className = 'font-mono font-bold text-emerald-900';
+        }
         if (engineEl) engineEl.textContent = 'Realtime Database';
-        if (timeEl) timeEl.textContent = state.rtdbLastSyncTime || new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        if (timeEl) timeEl.textContent = displayTime;
         if (urlEl) {
           urlEl.textContent = String(state.rtdbConfig.databaseURL).trim();
           urlEl.className = 'font-mono text-[11px] text-emerald-700 break-all pt-0.5';
         }
       } else {
+        const fallbackTime = state.rtdbLastSyncTime || '--:--:--';
         if (badgeEl) {
           badgeEl.textContent = '尚未連線即時資料庫';
           badgeEl.className = 'inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200';
         }
+        if (headerSyncBadgeEl) {
+          headerSyncBadgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-500 border border-stone-200';
+        }
+        if (headerSyncTimeEl) {
+          headerSyncTimeEl.textContent = fallbackTime;
+          headerSyncTimeEl.className = 'font-mono font-semibold text-stone-700';
+        }
         if (engineEl) engineEl.textContent = '尚未啟用（單機模式）';
-        if (timeEl) timeEl.textContent = state.rtdbLastSyncTime || '--:--:--';
+        if (timeEl) timeEl.textContent = fallbackTime;
         if (urlEl) {
           urlEl.textContent = '尚未設定 databaseURL';
           urlEl.className = 'font-mono text-[11px] text-stone-400 break-all pt-0.5';
@@ -1663,6 +1807,32 @@
       if (!endpoint || !state.rtdbConnected) return;
 
       try {
+        // 先抓取遠端最新資料並與本機完整合併，避免多裝置同時輸入或編輯時互相覆蓋
+        const getRes = await fetch(endpoint, { method: 'GET' });
+        if (getRes.ok) {
+          const remoteData = await getRes.json();
+          if (remoteData && typeof remoteData === 'object') {
+            const mergedDeleted = Array.from(new Set([
+              ...(state.deletedAppIds || []),
+              ...(Array.isArray(remoteData.deletedAppIds) ? remoteData.deletedAppIds : [])
+            ])).slice(-200);
+            state.deletedAppIds = mergedDeleted;
+            if (Array.isArray(remoteData.applications)) {
+              state.applications = mergeApplicationsComplete(
+                state.applications,
+                remoteData.applications,
+                mergedDeleted
+              );
+            }
+            if (remoteData.unitPasscodes && typeof remoteData.unitPasscodes === 'object') {
+              state.unitPasscodes = {
+                ...remoteData.unitPasscodes,
+                ...state.unitPasscodes
+              };
+            }
+          }
+        }
+
         const res = await fetch(endpoint, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -1670,9 +1840,10 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         state.rtdbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        persistFullStateToLocal();
         renderRealtimeSyncPanel();
         if (!silent) {
-          showToast('已將本機最新資料同步至雲端即時資料庫！', 'success');
+          showToast('已將本機與雲端最新完整資料雙向合併同步完成！', 'success');
         }
       } catch (err) {
         if (!silent) {
@@ -1714,7 +1885,7 @@
       if (state.rtdbPushTimer) clearTimeout(state.rtdbPushTimer);
       state.rtdbPushTimer = setTimeout(() => {
         pushRtdbDataNow(true);
-      }, 350);
+      }, 250);
     }
 
     async function saveAndEnableRtdbSync() {
@@ -1738,11 +1909,14 @@
       renderRealtimeSyncPanel();
       const ok = await pullRtdbDataNow(true);
       if (ok) {
+        await pushRtdbDataNow(true);
         startRtdbStreamListener();
-        showToast(`已連線即時資料庫（節點：${cleanPath}），跨裝置雙向同步已啟動！`, 'success');
+        persistFullStateToLocal();
+        showToast(`已連線即時資料庫（節點：${cleanPath}），所有輸入與編輯皆會自動雙向同步！`, 'success');
       } else {
         state.rtdbConnected = false;
         stopRtdbStreamListener();
+        persistFullStateToLocal();
         renderRealtimeSyncPanel();
       }
     }
@@ -1754,8 +1928,9 @@
         state.rtdbPushTimer = null;
       }
       state.rtdbConnected = false;
+      persistFullStateToLocal();
       renderRealtimeSyncPanel();
-      showToast('已中斷即時資料庫跨裝置同步連線。', 'warning');
+      showToast('已中斷即時資料庫跨裝置同步連線（本機資料仍會持續自動保存）。', 'warning');
     }
 
     function getUnitPasscodeInfo(unitName) {
@@ -1872,8 +2047,8 @@
       }
 
       renderItemsTable();
-      renderHygienePasscodeFeedback();
-      showToast(`已將「${targetUnit}」通關密碼更新並回饋至衛生組ㄉ窩，請領功能已開啟！`, 'success');
+      refreshAllViews();
+      showToast(`已將「${targetUnit}」通關密碼更新並自動同步至衛生組ㄉ窩，請領功能已開啟！`, 'success');
     }
 
     function isApplyItemsUnlocked() {
@@ -2068,8 +2243,8 @@
 
     function finalizeApplicationSubmission(payload, passcodeJustUpdated = false) {
       const now = new Date();
-      const seq = String(state.applications.length + 1).padStart(3, '0');
-      const appId = `APP-${payload.applyDate.replace(/-/g, '')}-${seq}`;
+      const uniqueSuffix = String(now.getTime()).slice(-4);
+      const appId = `APP-${payload.applyDate.replace(/-/g, '')}-${uniqueSuffix}`;
 
       const newApp = {
         id: appId,
@@ -2085,7 +2260,8 @@
         approvedTotalQty: payload.totalQty,
         isCompleted: false,
         completedAt: '',
-        createdAt: now.toISOString()
+        createdAt: now.toISOString(),
+        updatedAt: now.getTime()
       };
 
       ensureApplicationApprovedSync(newApp, false);
@@ -2544,8 +2720,8 @@
       state.submitPopupUpdatedAt = new Date().toLocaleString('zh-TW');
 
       closePopupTextEditorModal();
-      renderHygieneNest(computeStatistics());
-      showToast('已儲存並套用送出申請彈跳對話框文字！', 'success');
+      refreshAllViews();
+      showToast('已儲存並自動同步送出申請彈跳對話框文字！', 'success');
     }
 
     function initFormOptions() {
@@ -2803,6 +2979,7 @@
         app.pickedUpItems = {};
       }
       app.pickedUpItems[itemId] = Boolean(pickedUp);
+      app.updatedAt = Date.now();
 
       const appliedMap = getAppliedMap(app);
       const activeItemIds = Object.entries(appliedMap)
@@ -2843,6 +3020,7 @@
       const item = CLEANING_ITEMS.find(i => i.id === Number(itemId));
       app.approvedItems[itemId] = item && isOutOfStock(item) ? 0 : qty;
       markItemApprovedModified(app, Number(itemId));
+      app.updatedAt = Date.now();
       ensureApplicationApprovedSync(app, false);
       refreshAllViews();
       showToast(`已更新 ${app.className} 核定數量（總計 ${app.approvedTotalQty} 件）。`, 'success');
@@ -2877,6 +3055,7 @@
           }
           markItemApprovedModified(app, entry.itemId);
         });
+        app.updatedAt = Date.now();
         ensureApplicationApprovedSync(app, false);
       });
 
@@ -3278,6 +3457,7 @@
         return;
       }
       app.pickupDate = (rawDate || '').trim() || app.applyDate || new Date().toISOString().slice(0, 10);
+      app.updatedAt = Date.now();
       refreshAllViews();
       showToast(`已更新 ${app.className} 請領日期為 ${app.pickupDate}。`, 'success');
     }
@@ -3293,6 +3473,7 @@
       ensureApplicationApprovedSync(app, false);
       app.isCompleted = Boolean(completed);
       app.completedAt = app.isCompleted ? new Date().toLocaleString('zh-TW') : '';
+      app.updatedAt = Date.now();
       if (!app.pickedUpItems || typeof app.pickedUpItems !== 'object') {
         app.pickedUpItems = {};
       }
@@ -3319,10 +3500,12 @@
         return;
       }
       const nowStr = new Date().toLocaleString('zh-TW');
+      const nowTs = Date.now();
       unitApps.forEach(app => {
         ensureApplicationApprovedSync(app, false);
         app.isCompleted = Boolean(completed);
         app.completedAt = app.isCompleted ? nowStr : '';
+        app.updatedAt = nowTs;
         if (!app.pickedUpItems || typeof app.pickedUpItems !== 'object') {
           app.pickedUpItems = {};
         }
@@ -5062,8 +5245,22 @@
         }
       });
 
-      if (targetTab !== 'apply') {
-        refreshAllViews();
+      refreshAllViews(true);
+    }
+
+    function refreshAllViews(fromRemote = false) {
+      if (!fromRemote && !state.rtdbIsApplyingRemote) {
+        state.lastLocalMutatedAt = Date.now();
+        persistFullStateToLocal();
+      }
+      const stats = computeStatistics();
+      renderSummaryTables(stats);
+      renderRecordsList();
+      renderHygieneNest(stats);
+      renderManageItemsTable();
+      renderRealtimeSyncPanel();
+      if (!fromRemote && !state.rtdbIsApplyingRemote) {
+        scheduleRtdbAutoPush();
       }
     }
 
@@ -5182,8 +5379,8 @@
           () => {
             delete state.unitPasscodes[unitName];
             updateUnitPasscodeFieldHint();
-            renderHygienePasscodeFeedback();
-            showToast(`已將「${unitName}」通關密碼重設為 0000。`, 'warning');
+            refreshAllViews();
+            showToast(`已將「${unitName}」通關密碼重設為 0000 並自動同步。`, 'warning');
           }
         );
       });
@@ -5313,7 +5510,11 @@
 
       document.getElementById('syncAllApprovedBtn')?.addEventListener('click', () => {
         const targets = state.applications.filter(app => !getApplicationExpiryInfo(app).isExpired);
-        targets.forEach(app => ensureApplicationApprovedSync(app, true));
+        const nowTs = Date.now();
+        targets.forEach(app => {
+          ensureApplicationApprovedSync(app, true);
+          app.updatedAt = nowTs;
+        });
         refreshAllViews();
         showToast(`已將 ${targets.length} 筆有效申請紀錄依申請數量核定（已逾 7 日作廢紀錄維持鎖死）！`, 'success');
       });
@@ -5354,9 +5555,33 @@
           '刪除申請紀錄',
           `確定要刪除「${targetApp.className}」（申請人：${targetApp.applicant}，共 ${targetApp.totalQty} 件）的申請單嗎？刪除後統計總表將自動更新。`,
           () => {
+            if (!state.deletedAppIds.includes(targetId)) {
+              state.deletedAppIds.push(targetId);
+            }
             state.applications = state.applications.filter(a => a.id !== targetId);
             refreshAllViews();
-            showToast('已刪除該筆申請紀錄。', 'warning');
+            showToast('已刪除該筆申請紀錄並自動同步更新。', 'warning');
+          }
+        );
+      });
+
+      document.getElementById('resetAllDataBtn')?.addEventListener('click', () => {
+        if (state.applications.length === 0) {
+          showToast('目前已經沒有任何申請紀錄。', 'warning');
+          return;
+        }
+        openConfirmModal(
+          '清空全部申請紀錄',
+          `確定要清空所有 ${state.applications.length} 筆申請紀錄嗎？此動作無法復原。`,
+          () => {
+            state.applications.forEach(a => {
+              if (a.id && !state.deletedAppIds.includes(a.id)) {
+                state.deletedAppIds.push(a.id);
+              }
+            });
+            state.applications = [];
+            refreshAllViews();
+            showToast('已清空全部申請紀錄並自動同步更新。', 'warning');
           }
         );
       });
@@ -5407,8 +5632,28 @@
         }
         state.hygieneNotice = content;
         state.hygieneNoticeUpdatedAt = new Date().toLocaleString('zh-TW');
-        renderHygieneNest(computeStatistics());
-        showToast('已成功發佈公告並同步更新至填寫申請單公佈欄！', 'success');
+        refreshAllViews();
+        showToast('已成功發佈公告並自動同步更新至填寫申請單公佈欄！', 'success');
+      });
+
+      document.getElementById('deleteBulletinBtn')?.addEventListener('click', () => {
+        openConfirmModal(
+          '刪除衛生組公告',
+          '確定要刪除目前的衛生組公告內容嗎？刪除後「填寫申請單」公佈欄將同步清空。',
+          () => {
+            state.hygieneNotice = '';
+            state.hygieneNoticeUpdatedAt = new Date().toLocaleString('zh-TW');
+            refreshAllViews();
+            showToast('已刪除衛生組公告內容並自動同步更新。', 'warning');
+          }
+        );
+      });
+
+      document.getElementById('resetBulletinBtn')?.addEventListener('click', () => {
+        state.hygieneNotice = DEFAULT_HYGIENE_NOTICE;
+        state.hygieneNoticeUpdatedAt = '';
+        refreshAllViews();
+        showToast('已還原為衛生組預設公告並自動同步更新。', 'success');
       });
 
       document.getElementById('deleteBulletinBtn')?.addEventListener('click', () => {
@@ -5500,7 +5745,11 @@
 
       document.getElementById('syncPickupDateApprovedBtn')?.addEventListener('click', () => {
         const targets = getFilteredApplicationsByDateRange().filter(app => !getApplicationExpiryInfo(app).isExpired);
-        targets.forEach(app => ensureApplicationApprovedSync(app, true));
+        const nowTs = Date.now();
+        targets.forEach(app => {
+          ensureApplicationApprovedSync(app, true);
+          app.updatedAt = nowTs;
+        });
         refreshAllViews();
         showToast(`已將目前區間內 ${targets.length} 筆有效請領紀錄全數依申請數量核定！`, 'success');
       });
@@ -5610,13 +5859,31 @@
         await pullRtdbDataNow(false);
       });
       document.getElementById('rtdbDisconnectBtn')?.addEventListener('click', disconnectRtdbSync);
+
+      // 監聽同瀏覽器其他分頁/視窗的儲存變更，即時自動同步最完整資料
+      window.addEventListener('storage', (e) => {
+        if (e.key === LOCAL_PERSIST_KEY && e.newValue) {
+          try {
+            const parsed = JSON.parse(e.newValue);
+            applyRemoteSyncSnapshot(parsed);
+          } catch (_) {}
+        }
+      });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      restoreFullStateFromLocal();
       initFormOptions();
       renderItemsTable();
       bindEvents();
-      refreshAllViews();
+      refreshAllViews(true);
+
+      // 若先前已設定並啟用即時資料庫，載入頁面時自動啟動跨裝置雙向即時同步
+      if (state.rtdbConnected && state.rtdbConfig?.databaseURL) {
+        pullRtdbDataNow(true).then((ok) => {
+          if (ok) startRtdbStreamListener();
+        });
+      }
     });
   </script>
 </body>
