@@ -360,49 +360,73 @@
 
       <!-- 子分頁 1：各班級/處室/科別請領狀況總覽 -->
       <div id="nest-subpanel-nest-home" class="nest-subpanel space-y-6">
-        <!-- 申請日期查詢區塊 -->
+        <!-- 申請日期區間查詢區塊 -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 no-print">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-3 gap-2">
             <div>
-              <h3 class="text-base sm:text-lg font-bold text-slate-900">📅 申請日期查詢</h3>
-              <p class="text-xs sm:text-sm text-slate-500">可依「申請日期」查詢申請紀錄，並於下方調整各班級申請掃具項目的「核定數量」</p>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">📅 申請日期區間查詢</h3>
+              <p class="text-xs sm:text-sm text-slate-500">可設定「起始日期」至「結束日期」查詢區間內申請紀錄、列印區間報表，並於下方調整各班級掃具「核定數量」</p>
             </div>
-            <button
-              type="button"
-              id="resetNestDateQueryBtn"
-              class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-700 transition self-start sm:self-auto"
-            >
-              清除日期查詢條件
-            </button>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <button
+                type="button"
+                id="printNestDateRangeBtn"
+                class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1"
+              >
+                <span>🖨️ 列印區間申請報表</span>
+              </button>
+              <button
+                type="button"
+                id="resetNestDateQueryBtn"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-700 transition"
+              >
+                清除日期區間條件
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 gap-4">
-            <!-- 申請日期查詢 -->
+            <!-- 申請日期區間查詢 -->
             <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <label for="nestApplyDateQuery" class="text-xs sm:text-sm font-bold text-slate-800">
-                  申請日期查詢
-                </label>
-                <span id="nestApplyDateCountBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
+                <span class="text-xs sm:text-sm font-bold text-slate-800">
+                  申請日期區間（起訖日期）
+                </span>
+                <span id="nestApplyDateCountBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
                   全部紀錄
                 </span>
               </div>
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <input
-                  type="date"
-                  id="nestApplyDateQuery"
-                  class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
+                <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <div class="flex-1 flex items-center gap-2">
+                    <label for="nestApplyDateStartQuery" class="text-xs font-semibold text-slate-600 shrink-0">自</label>
+                    <input
+                      type="date"
+                      id="nestApplyDateStartQuery"
+                      aria-label="申請起始日期"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div class="flex-1 flex items-center gap-2">
+                    <label for="nestApplyDateEndQuery" class="text-xs font-semibold text-slate-600 shrink-0">至</label>
+                    <input
+                      type="date"
+                      id="nestApplyDateEndQuery"
+                      aria-label="申請結束日期"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
                 <button
                   type="button"
                   id="clearNestApplyDateBtn"
-                  class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-medium text-slate-600"
+                  class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-medium text-slate-600 shrink-0"
                 >
                   全部日期
                 </button>
               </div>
               <div id="nestApplyDateResults" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-                <!-- 由 JS 動態渲染申請日期查詢結果 -->
+                <!-- 由 JS 動態渲染申請日期區間查詢結果 -->
               </div>
             </div>
           </div>
@@ -1447,7 +1471,8 @@
       pendingChangePasscodeUnit: '',
       nestFilterMode: 'ALL', // 'ALL' | 'APPLIED' | 'PENDING'
       selectedNestUnit: null,
-      nestApplyDateFilter: '',
+      nestApplyDateStart: '',
+      nestApplyDateEnd: '',
       nestSubtab: 'nest-home',
       chartKeyword: '',
       chartOnlyPositive: false,
@@ -1991,120 +2016,359 @@
 
       // 收集所有大於 0 的請領數量（排除無庫存項目）
       const itemMap = new Map(CLEANING_ITEMS.map(i => [i.id, i]));
-      const itemsMap = {};
+      const items = {};
       let totalQty = 0;
-      let hasInvalid = false;
 
       document.querySelectorAll('#itemsTableBody input[data-item-id]').forEach(input => {
+        if (input.disabled) return;
         const itemId = Number(input.dataset.itemId);
-        const item = itemMap.get(itemId);
-        if (item && isOutOfStock(item)) return;
-
-        const raw = input.value.trim();
-        if (raw === '') return;
-        const qty = Number(raw);
-        if (!Number.isInteger(qty) || qty < 0) {
-          hasInvalid = true;
-          return;
-        }
+        const itemObj = itemMap.get(itemId);
+        if (itemObj && isOutOfStock(itemObj)) return;
+        const qty = Math.max(0, parseInt(input.value, 10) || 0);
         if (qty > 0) {
-          itemsMap[itemId] = qty;
+          items[itemId] = qty;
           totalQty += qty;
         }
       });
 
-      if (hasInvalid) {
-        showToast('請領數量必須為非負整數。', 'error');
+      if (totalQty <= 0) {
+        showToast('請至少填寫一項掃地用具的請領數量（大於 0）。', 'warning');
         return;
       }
 
-      if (totalQty === 0) {
-        showToast('請至少填寫一項掃地用具的請領數量。', 'warning');
-        return;
-      }
+      const payload = {
+        applyDate,
+        className,
+        applicant,
+        items,
+        totalQty
+      };
 
-      const payload = { applyDate, className, applicant, itemsMap, totalQty };
       const unitCodeInfo = getUnitPasscodeInfo(className);
-
-      // 若為預設密碼 0000，首次申請登入後需強制更改密碼並回饋至衛生組ㄉ窩
-      if (unitCodeInfo.isDefault && enteredPasscode === DEFAULT_UNIT_PASSCODE) {
+      if (unitCodeInfo.isDefault) {
         openChangePasscodeModal(payload);
         return;
       }
 
-      finalizeApplicationSubmission(payload);
+      finalizeApplicationSubmission(payload, false);
     }
 
-    function clearFormInputs(keepBasicInfo = false) {
-      document.querySelectorAll('#itemsTableBody input[data-item-id]').forEach(input => {
-        input.value = '';
-      });
+    function clearFormInputs(keepBasicInfo = true) {
       if (!keepBasicInfo) {
         const applicantInput = document.getElementById('applicant');
         const passcodeInput = document.getElementById('unitPasscode');
         if (applicantInput) applicantInput.value = '';
         if (passcodeInput) passcodeInput.value = '';
-        updateUnitPasscodeFieldHint();
       }
-      updateFormSummaryBar();
+      document.querySelectorAll('#itemsTableBody input[data-item-id]').forEach(input => {
+        input.value = '';
+      });
+      renderItemsTable();
     }
 
-    function finalizeApplicationSubmission(payload, passcodeChanged = false) {
-      const { applyDate, className, applicant, itemsMap, totalQty } = payload;
+    function finalizeApplicationSubmission(payload, passcodeJustUpdated = false) {
+      const now = new Date();
+      const seq = String(state.applications.length + 1).padStart(3, '0');
+      const appId = `APP-${payload.applyDate.replace(/-/g, '')}-${seq}`;
+
       const newApp = {
-        id: 'APP-' + Date.now().toString(36).toUpperCase(),
-        applyDate,
-        pickupDate: applyDate,
-        className,
-        applicant,
-        items: { ...itemsMap },
-        approvedItems: { ...itemsMap },
+        id: appId,
+        applyDate: payload.applyDate,
+        pickupDate: payload.applyDate,
+        className: payload.className,
+        applicant: payload.applicant,
+        items: { ...payload.items },
+        approvedItems: { ...payload.items },
         pickedUpItems: {},
         modifiedApprovedItemIds: [],
-        totalQty,
-        approvedTotalQty: totalQty,
+        totalQty: payload.totalQty,
+        approvedTotalQty: payload.totalQty,
         isCompleted: false,
         completedAt: '',
-        createdAt: new Date().toLocaleString('zh-TW')
+        createdAt: now.toISOString()
       };
 
+      ensureApplicationApprovedSync(newApp, false);
       state.applications.unshift(newApp);
-      clearFormInputs(true);
-      const passcodeInput = document.getElementById('unitPasscode');
-      if (passcodeInput) passcodeInput.value = '';
+
+      clearFormInputs(false);
       updateUnitPasscodeFieldHint();
       refreshAllViews();
+      openSubmitSuccessModal(payload.className, payload.applicant);
 
-      if (passcodeChanged) {
-        showToast(`已更新「${className}」通關密碼並回饋至衛生組，申請單已送出！`, 'success');
+      if (passcodeJustUpdated) {
+        showToast(`已更新「${payload.className}」專屬密碼並送出請領申請單！`, 'success');
       } else {
-        showToast(`已成功送出「${className}」掃地用具申請單（共 ${totalQty} 件）！`, 'success');
+        showToast(`已成功送出「${payload.className}」請領申請單（共 ${payload.totalQty} 件）！`, 'success');
       }
-      openSubmitSuccessModal(className, applicant);
+    }
+
+    function getFilteredApplicationsByDateRange() {
+      let startDate = (state.nestApplyDateStart || '').trim();
+      let endDate = (state.nestApplyDateEnd || '').trim();
+      if (startDate && endDate && startDate > endDate) {
+        [startDate, endDate] = [endDate, startDate];
+      }
+
+      return state.applications.filter(app => {
+        const appDate = (app.applyDate || '').trim();
+        if (!startDate && !endDate) return true;
+        if (!appDate) return false;
+        if (startDate && appDate < startDate) return false;
+        if (endDate && appDate > endDate) return false;
+        return true;
+      });
+    }
+
+    function formatDateRangeLabel() {
+      let startDate = (state.nestApplyDateStart || '').trim();
+      let endDate = (state.nestApplyDateEnd || '').trim();
+      if (startDate && endDate && startDate > endDate) {
+        [startDate, endDate] = [endDate, startDate];
+      }
+      if (startDate && endDate) return `${startDate} ～ ${endDate}`;
+      if (startDate) return `${startDate} 起`;
+      if (endDate) return `截至 ${endDate}`;
+      return '全部日期區間';
+    }
+
+    function renderHygieneDateQueries() {
+      const startInput = document.getElementById('nestApplyDateStartQuery');
+      const endInput = document.getElementById('nestApplyDateEndQuery');
+      const applyBadge = document.getElementById('nestApplyDateCountBadge');
+      const applyResultsEl = document.getElementById('nestApplyDateResults');
+      const pickupListEl = document.getElementById('nestPickupApprovalList');
+      const pickupTitleEl = document.getElementById('nestPickupSectionTitle');
+      const pickupSubEl = document.getElementById('nestPickupSectionSubtitle');
+      if (!applyResultsEl || !pickupListEl) return;
+
+      if (startInput && startInput.value !== state.nestApplyDateStart) {
+        startInput.value = state.nestApplyDateStart;
+      }
+      if (endInput && endInput.value !== state.nestApplyDateEnd) {
+        endInput.value = state.nestApplyDateEnd;
+      }
+
+      const itemLookup = new Map(CLEANING_ITEMS.map(i => [i.id, i]));
+      const applyFiltered = getFilteredApplicationsByDateRange();
+      const rangeLabel = formatDateRangeLabel();
+      const hasRangeFilter = Boolean(state.nestApplyDateStart || state.nestApplyDateEnd);
+
+      if (applyBadge) {
+        applyBadge.textContent = hasRangeFilter
+          ? `${rangeLabel} · 共 ${applyFiltered.length} 筆`
+          : `全部紀錄 · 共 ${applyFiltered.length} 筆`;
+      }
+
+      if (applyFiltered.length === 0) {
+        applyResultsEl.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-300 bg-white py-5 text-center text-xs text-slate-400">
+            查無符合此申請日期區間的請領紀錄
+          </div>
+        `;
+      } else {
+        applyResultsEl.innerHTML = applyFiltered.map(app => {
+          ensureApplicationApprovedSync(app, false);
+          const appliedMap = getAppliedMap(app);
+          const summaryTags = Object.entries(appliedMap)
+            .filter(([, q]) => (parseInt(q, 10) || 0) > 0)
+            .slice(0, 3)
+            .map(([rawId, q]) => {
+              const item = itemLookup.get(Number(rawId));
+              const name = item ? `#${item.id} ${item.name}` : `#${rawId}`;
+              return `${name}×${q}`;
+            }).join('、');
+          const itemCount = Object.values(appliedMap).filter(q => (parseInt(q, 10) || 0) > 0).length;
+
+          return `
+            <div class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">${escapeHtml(app.className)}</span>
+                  <span class="font-semibold text-slate-900">${escapeHtml(app.applicant)}</span>
+                  <span class="text-slate-400">|</span>
+                  <span class="text-slate-600">申請日：${escapeHtml(app.applyDate || '-')}</span>
+                  <span class="text-emerald-700 font-medium">請領日：${escapeHtml(app.pickupDate || app.applyDate || '-')}</span>
+                </div>
+                <div class="text-slate-500 truncate mt-0.5">
+                  ${escapeHtml(summaryTags)}${itemCount > 3 ? ` 等共 ${itemCount} 項` : ''}
+                </div>
+              </div>
+              <div class="shrink-0 font-bold text-slate-700">
+                申請 ${app.totalQty} 件 / 核定 <span class="text-emerald-700">${app.approvedTotalQty}</span> 件
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const pickupFiltered = applyFiltered;
+
+      if (pickupTitleEl) {
+        pickupTitleEl.textContent = hasRangeFilter
+          ? `班級掃具核定數量明細（${rangeLabel} · 共 ${pickupFiltered.length} 筆）`
+          : `班級掃具核定數量明細（共 ${pickupFiltered.length} 筆）`;
+      }
+      if (pickupSubEl) {
+        pickupSubEl.textContent = '可直接指定各班級請領日期、勾選領取狀態並修正各掃具項目的「核定數量」，變更會即時同步至統計與報表';
+      }
+
+      if (pickupFiltered.length === 0) {
+        pickupListEl.innerHTML = `
+          <div class="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/20 py-6 text-center text-xs text-slate-400">
+            此日期區間目前尚無班級請領紀錄
+          </div>
+        `;
+        return;
+      }
+
+      pickupListEl.innerHTML = pickupFiltered.map(app => {
+        ensureApplicationApprovedSync(app, false);
+        const appliedMap = getAppliedMap(app);
+        const approvedMap = getApprovedMap(app);
+        const { deadlineStr, isExpired } = getApplicationExpiryInfo(app);
+        const isRecordLocked = app.isCompleted || isExpired;
+
+        const entriesHtml = Object.entries(appliedMap)
+          .filter(([, qty]) => (parseInt(qty, 10) || 0) > 0)
+          .map(([rawId, rawQty]) => {
+            const itemId = Number(rawId);
+            const appliedQty = Math.max(0, parseInt(rawQty, 10) || 0);
+            const item = itemLookup.get(itemId);
+            const outOfStock = item ? isOutOfStock(item) : false;
+            const approvedQty = outOfStock ? 0 : Math.max(0, parseInt(approvedMap[itemId], 10) ?? appliedQty);
+            const itemLabel = item ? `#${item.id} ${item.name}` : `項目 #${itemId}`;
+            const isPickedUp = Boolean(app.pickedUpItems?.[itemId]);
+
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isExpired ? 'bg-slate-100/80 border-slate-200 opacity-80' : isPickedUp ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200'} text-xs transition">
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-slate-900 truncate">${escapeHtml(itemLabel)}</div>
+                  <div class="text-slate-500 mt-0.5">
+                    申請數量：<strong class="text-slate-800">${appliedQty}</strong> 件
+                    ${item?.note ? `<span class="ml-1.5 text-rose-600 font-medium">${escapeHtml(item.note)}</span>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <label class="inline-flex items-center gap-1 font-bold text-emerald-800">
+                    <span>核定</span>
+                    <input
+                      type="number"
+                      min="0"
+                      max="${appliedQty}"
+                      step="1"
+                      data-approve-app-id="${escapeHtml(app.id)}"
+                      data-approve-item-id="${itemId}"
+                      value="${approvedQty}"
+                      ${outOfStock || isRecordLocked ? 'disabled' : ''}
+                      class="approved-qty-input w-14 text-center rounded-lg border border-emerald-400 bg-white px-1.5 py-1 text-xs font-extrabold text-emerald-800 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </label>
+                  <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border ${isExpired ? 'border-slate-300 bg-slate-200 text-slate-500 cursor-not-allowed' : isPickedUp ? 'border-emerald-500 bg-emerald-600 text-white cursor-pointer' : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 cursor-pointer'} font-bold select-none transition">
+                    <input
+                      type="checkbox"
+                      data-pickup-item-app-id="${escapeHtml(app.id)}"
+                      data-pickup-item-id="${itemId}"
+                      ${isPickedUp ? 'checked' : ''}
+                      ${isExpired ? 'disabled' : ''}
+                      class="item-pickup-checkbox rounded text-emerald-600 focus:ring-emerald-500 disabled:cursor-not-allowed"
+                    />
+                    <span>${isPickedUp ? '已領取' : '未領取'}</span>
+                  </label>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+        return `
+          <div class="rounded-xl border ${app.isCompleted ? 'border-emerald-400 bg-emerald-50/30' : isExpired ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200 bg-white'} p-3.5 space-y-2.5 shadow-2xs transition">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-slate-100 pb-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">${escapeHtml(app.className)}</span>
+                <span class="font-semibold text-slate-900">${escapeHtml(app.applicant)}</span>
+                <span class="text-xs text-slate-500">申請日：${escapeHtml(app.applyDate || '-')}</span>
+                ${app.isCompleted
+                  ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">✅ 已領完結案</span>`
+                  : isExpired
+                    ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold">🔒 已逾 7 日作廢（紀錄已鎖死）</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">待領取確認</span>`
+                }
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                <label class="inline-flex items-center gap-1 text-slate-600 font-medium">
+                  <span>請領日期：</span>
+                  <input
+                    type="date"
+                    data-pickup-date-app-id="${escapeHtml(app.id)}"
+                    value="${escapeHtml(app.pickupDate || app.applyDate || '')}"
+                    ${isRecordLocked ? 'disabled' : ''}
+                    class="nest-app-pickup-date rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs text-slate-800 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </label>
+                <span class="font-bold text-slate-800">
+                  申請 ${app.totalQty} 件 ／ 核定 <span class="text-emerald-700">${app.approvedTotalQty}</span> 件
+                </span>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${isExpired ? 'border-slate-300 bg-slate-200 text-slate-500 cursor-not-allowed' : app.isCompleted ? 'border-emerald-500 bg-emerald-600 text-white cursor-pointer' : 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 cursor-pointer'} font-bold select-none transition">
+                  <input
+                    type="checkbox"
+                    data-complete-app-id="${escapeHtml(app.id)}"
+                    ${app.isCompleted ? 'checked' : ''}
+                    ${isExpired ? 'disabled' : ''}
+                    class="complete-app-checkbox rounded text-emerald-600 focus:ring-emerald-500 disabled:cursor-not-allowed"
+                  />
+                  <span>領完數量確認結案</span>
+                </label>
+                <button
+                  type="button"
+                  data-print-app-id="${escapeHtml(app.id)}"
+                  class="print-single-app-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-semibold transition"
+                >
+                  🖨️ 列印申請單
+                </button>
+              </div>
+            </div>
+            <div class="text-[11px] font-semibold ${isExpired ? 'text-rose-700' : 'text-rose-600'}">
+              ※ 超過提出申請日的7日(含週六、週日)後，該班級視為作廢${deadlineStr ? `（領取截止日：${escapeHtml(deadlineStr)}${isExpired ? '，已逾期作廢並鎖死該班級編輯' : ''}）` : ''}。
+            </div>
+            ${app.isCompleted && app.completedAt ? `
+              <div class="text-[11px] text-emerald-700 font-medium">
+                已於 ${escapeHtml(app.completedAt)} 確認領完數量並結案（取消勾選可重新調整核定數量）
+              </div>
+            ` : ''}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              ${entriesHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderHygienePasscodeFeedback() {
       const listEl = document.getElementById('hygienePasscodeFeedbackList');
-      const countBadge = document.getElementById('passcodeChangedCountBadge');
+      const badgeEl = document.getElementById('passcodeChangedCountBadge');
+      const filterEl = document.getElementById('passcodeFeedbackFilter');
       if (!listEl) return;
 
-      const changedUnits = CLASSES.filter(cls => !getUnitPasscodeInfo(cls).isDefault);
-      if (countBadge) {
-        countBadge.textContent = `已變更 ${changedUnits.length} / ${CLASSES.length} 單位`;
+      if (filterEl && filterEl.value !== state.passcodeFeedbackFilter) {
+        filterEl.value = state.passcodeFeedbackFilter;
       }
 
-      const filterMode = state.passcodeFeedbackFilter || 'CHANGED';
+      const changedUnits = CLASSES.filter(cls => !getUnitPasscodeInfo(cls).isDefault);
+      if (badgeEl) {
+        badgeEl.textContent = `已變更 ${changedUnits.length} / ${CLASSES.length} 單位`;
+      }
+
       const targetUnits = CLASSES.filter(cls => {
         const info = getUnitPasscodeInfo(cls);
-        if (filterMode === 'CHANGED') return !info.isDefault;
-        if (filterMode === 'DEFAULT') return info.isDefault;
+        if (state.passcodeFeedbackFilter === 'CHANGED') return !info.isDefault;
+        if (state.passcodeFeedbackFilter === 'DEFAULT') return info.isDefault;
         return true;
       });
 
       if (targetUnits.length === 0) {
         listEl.innerHTML = `
-          <div class="col-span-full py-8 text-center text-xs sm:text-sm text-slate-500 bg-white rounded-xl border border-dashed border-amber-300">
-            ${filterMode === 'CHANGED' ? '目前尚無單位變更過預設通關密碼（0000）' : '沒有符合篩選條件的單位'}
+          <div class="col-span-full rounded-xl border border-dashed border-amber-300 bg-white py-8 text-center text-xs sm:text-sm text-slate-500">
+            目前尚無符合篩選條件的單位通關密碼紀錄
           </div>
         `;
         return;
@@ -3637,6 +3901,7 @@
             applyDate: app.applyDate || '-',
             deadlineStr,
             applicant: app.applicant || '-',
+            itemId,
             itemLabel,
             itemNote,
             appliedQty,
@@ -3649,35 +3914,54 @@
         });
       });
 
+      rows.sort((a, b) => {
+        const dateCmp = String(a.applyDate).localeCompare(String(b.applyDate));
+        if (dateCmp !== 0) return dateCmp;
+        return (a.itemId || 0) - (b.itemId || 0);
+      });
+
       const printTime = new Date().toLocaleString('zh-TW');
-      const rowsHtml = rows.length > 0
-        ? rows.map((r, idx) => {
-            const statusHtml = r.isExpired
-              ? `<span class="badge badge-expired">⚠️ 逾 7 日作廢</span><div class="sub-note">截止：${escapeHtml(r.deadlineStr || '-')}</div>`
-              : (r.isCompleted || r.isPickedUp)
-                ? `<span class="badge badge-ok">已領取</span>`
-                : `<span class="badge badge-wait">待領取</span><div class="sub-note">限 ${escapeHtml(r.deadlineStr || '-')} 前</div>`;
+      const rowsHtml = rows.length === 0
+        ? `<tr><td colspan="8" style="text-align:center;padding:18px;color:#64748b;">${escapeHtml(unitName)} 目前尚無請領紀錄</td></tr>`
+        : (() => {
+            const datePalette = ['#ffffff', '#f0fdf4', '#eff6ff', '#fefce8', '#f5f3ff'];
+            let currentDate = null;
+            let dateGroupIdx = -1;
 
-            return `
-              <tr class="${r.isExpired ? 'row-expired' : ''}">
-                <td class="col-center">${idx + 1}</td>
-                <td class="col-center">${escapeHtml(r.applyDate)}</td>
-                <td class="col-center">${escapeHtml(r.applicant)}</td>
-                <td class="col-item">${escapeHtml(r.itemLabel)}</td>
-                <td class="col-note">${escapeHtml(r.itemNote)}</td>
-                <td class="col-num">${r.appliedQty}</td>
-                <td class="col-num" style="font-weight:700;color:${r.isExpired ? '#94a3b8' : r.isModified ? '#dc2626' : '#0f172a'};">
-                  ${r.isExpired ? `<span style="text-decoration:line-through;">${r.approvedQty}</span> (作廢)` : r.approvedQty}
-                </td>
-                <td class="col-center">${statusHtml}</td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b;">${escapeHtml(unitName)} 目前尚無請領紀錄</td></tr>`;
+            return rows.map((r, idx) => {
+              const isNewDateGroup = r.applyDate !== currentDate;
+              if (isNewDateGroup) {
+                currentDate = r.applyDate;
+                dateGroupIdx += 1;
+              }
+              const groupBg = datePalette[dateGroupIdx % datePalette.length];
+              const groupBorderStyle = isNewDateGroup && idx > 0 ? 'border-top: 2px solid #475569;' : '';
+              const rowBgStyle = r.isExpired ? '' : `background-color: ${groupBg};`;
 
-      const isTotalModified = grandApprovedQty !== grandAppliedQty || rows.some(r => r.isModified);
+              const statusHtml = r.isExpired
+                ? `<span class="badge badge-expired">⚠️ 逾 7 日作廢</span><div class="sub-note">截止：${escapeHtml(r.deadlineStr || '-')}</div>`
+                : (r.isCompleted || r.isPickedUp)
+                  ? `<span class="badge badge-ok">已領取</span>`
+                  : `<span class="badge badge-wait">待領取</span><div class="sub-note">限 ${escapeHtml(r.deadlineStr || '-')} 前</div>`;
 
-      const printWin = window.open('', '_blank', 'width=1024,height=760');
+              return `
+                <tr class="${r.isExpired ? 'row-expired' : ''}" style="${rowBgStyle}">
+                  <td class="col-center" style="${groupBorderStyle}">${idx + 1}</td>
+                  <td class="col-center" style="${groupBorderStyle}"><strong>${escapeHtml(r.applyDate)}</strong></td>
+                  <td class="col-center" style="${groupBorderStyle}">${escapeHtml(r.applicant)}</td>
+                  <td class="col-item" style="${groupBorderStyle}">${escapeHtml(r.itemLabel)}</td>
+                  <td class="col-note" style="${groupBorderStyle}">${escapeHtml(r.itemNote)}</td>
+                  <td class="col-num" style="${groupBorderStyle}">${r.appliedQty}</td>
+                  <td class="col-num" style="${groupBorderStyle}font-weight:700;color:${r.isExpired ? '#94a3b8' : r.isModified ? '#dc2626' : '#0f172a'};">
+                    ${r.isExpired ? `<span style="text-decoration:line-through;">${r.approvedQty}</span> (作廢)` : r.approvedQty}
+                  </td>
+                  <td class="col-center" style="${groupBorderStyle}">${statusHtml}</td>
+                </tr>
+              `;
+            }).join('');
+          })();
+
+      const printWin = window.open('', '_blank', 'width=980,height=740');
       if (!printWin) {
         showToast('瀏覽器已封鎖彈出視窗，請允許彈出視窗後再列印。', 'warning');
         return;
@@ -3687,79 +3971,74 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <title>掃具數量統計總表（班級×掃具交叉表）</title>
+  <title>${escapeHtml(unitName)} — 掃地用具請領明細報表</title>
   <style>
     @page { size: A4 portrait; margin: 14mm 12mm; }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; color: #0f172a; margin: 20px; line-height: 1.45; }
-    .doc-frame { max-width: 920px; margin: 0 auto; }
+    .doc-frame { width: 100%; max-width: 880px; margin: 0 auto; padding-right: 1px; }
     .header { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
-    .header h1 { margin: 0; font-size: 21px; letter-spacing: 1px; font-weight: 700; }
+    .header h1 { margin: 0; font-size: 20px; letter-spacing: 1px; font-weight: 700; }
     .header p { margin: 4px 0 0; font-size: 12px; color: #475569; }
-    .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; }
-    .meta-table td { border: 1px solid #cbd5e1; padding: 7px 12px; background: #f8fafc; }
-    .meta-label { color: #475569; font-weight: 600; width: 14%; background: #f1f5f9 !important; }
-    .meta-val { width: 36%; }
+    .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; border: 1px solid #94a3b8; }
+    .meta-table td { border: 1px solid #94a3b8; padding: 7px 12px; background: #f8fafc; }
+    .meta-label { color: #475569; font-weight: 600; width: 16%; background: #f1f5f9 !important; }
+    .meta-val { width: 34%; }
     .policy-banner { border: 1px solid #fecdd3; background: #fff1f2; color: #9f1239; border-radius: 6px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }
-    table.data-table th, table.data-table td { border: 1px solid #94a3b8; padding: 7px 8px; word-break: break-word; overflow-wrap: break-word; vertical-align: middle; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; border: 1.5px solid #64748b; }
+    table.data-table th, table.data-table td { border: 1px solid #94a3b8; padding: 7px 6px; word-break: break-word; overflow-wrap: break-word; vertical-align: middle; }
+    table.data-table th:last-child, table.data-table td:last-child, .meta-table td:last-child { border-right: 1.5px solid #64748b !important; }
     table.data-table th { background: #e2e8f0; font-weight: 700; text-align: center; color: #0f172a; }
     .col-center { text-align: center; }
     .col-item { text-align: left; font-weight: 600; color: #0f172a; }
     .col-note { text-align: left; color: #475569; font-size: 12px; }
     .col-num { text-align: right; font-variant-numeric: tabular-nums; }
     tr.row-expired { background: #fff1f2; color: #881337; }
-    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge { display: inline-block; padding: 2px 5px; border-radius: 4px; font-size: 10.5px; font-weight: 700; max-width: 100%; line-height: 1.25; }
     .badge-expired { background: #e11d48; color: #ffffff; }
     .badge-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .badge-wait { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-    .sub-note { font-size: 10.5px; color: #64748b; margin-top: 2px; }
+    .sub-note { font-size: 10px; color: #64748b; margin-top: 2px; }
     table.data-table tfoot td { background: #f1f5f9; font-weight: 700; border-top: 2px solid #475569; }
-    .sign-grid { margin-top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; font-size: 13px; }
+    .sign-grid { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; font-size: 13px; }
     .sign-box { border-bottom: 1px solid #334155; padding-bottom: 6px; }
-    @media print {
-      body { margin: 0; }
-      .doc-frame { max-width: none; }
-    }
+    @media print { body { margin: 0; padding: 0; } .doc-frame { max-width: none; width: 100%; padding-right: 1px; } }
   </style>
 </head>
 <body>
   <div class="doc-frame">
     <div class="header">
-      <h1>掃地用具請領明細表</h1>
-      <p>學務處衛生組 · 掃地用具申請與核發簽收單</p>
+      <h1>掃地用具單位請領明細報表</h1>
+      <p>學務處衛生組 · 班級/處室請領核發紀錄表</p>
     </div>
-
     <table class="meta-table">
       <tr>
-        <td class="meta-label">請領單位</td>
+        <td class="meta-label">班級 / 單位</td>
         <td class="meta-val"><strong>${escapeHtml(unitName)}</strong></td>
-        <td class="meta-label">申請單數</td>
-        <td class="meta-val"><strong>${unitApps.length} 筆</strong>${expiredCount > 0 ? ` <span style="color:#e11d48;font-weight:700;">（含 ${expiredCount} 項逾時作廢）</span>` : ''}</td>
+        <td class="meta-label">累計申請單數</td>
+        <td class="meta-val">${unitApps.length} 筆</td>
       </tr>
       <tr>
         <td class="meta-label">有效核定總數</td>
-        <td class="meta-val"><strong style="color:${isTotalModified ? '#dc2626' : '#15803d'};">${validApprovedQty} 件</strong> <span style="color:#64748b;font-size:12px;">（原申請 ${grandAppliedQty} 件）</span></td>
+        <td class="meta-val"><strong style="color:#15803d;">${validApprovedQty} 件</strong> <span style="color:#64748b;font-size:12px;">（原申請 ${grandAppliedQty} 件）</span></td>
         <td class="meta-label">列印時間</td>
         <td class="meta-val">${escapeHtml(printTime)}</td>
       </tr>
     </table>
-
     <div class="policy-banner">
       <span>※ 領用規定提醒：超過提出申請日的 7 日（含週六、週日）後，該班級申請視為逾時作廢，不予核發。</span>
-      ${expiredCount > 0 ? `<span>本單位目前有 ${expiredCount} 筆項目已逾 7 日作廢</span>` : `<span>目前無逾時作廢項目</span>`}
+      <span>${expiredCount > 0 ? `本表含 ${expiredCount} 項逾時作廢` : '全部有效'}</span>
     </div>
-
     <table class="data-table">
       <colgroup>
         <col style="width: 6%;" />
         <col style="width: 12%;" />
-        <col style="width: 10%;" />
-        <col style="width: 28%;" />
+        <col style="width: 12%;" />
+        <col style="width: 26%;" />
         <col style="width: 14%;" />
         <col style="width: 8%;" />
-        <col style="width: 9%;" />
-        <col style="width: 13%;" />
+        <col style="width: 10%;" />
+        <col style="width: 12%;" />
       </colgroup>
       <thead>
         <tr>
@@ -3778,27 +4057,262 @@
         <tr>
           <td colspan="5" style="text-align:right;">本單位請領合計（有效核定）：</td>
           <td class="col-num">${grandAppliedQty} 件</td>
-          <td class="col-num" style="color:${isTotalModified ? '#dc2626' : '#15803d'};">${validApprovedQty} 件</td>
+          <td class="col-num" style="color:#15803d;">${validApprovedQty} 件</td>
           <td class="col-center">${expiredCount > 0 ? `<span style="color:#e11d48;">作廢 ${expiredCount} 項</span>` : '全部有效'}</td>
         </tr>
       </tfoot>
     </table>
-
     <div class="sign-grid">
-      <div class="sign-box">班級／單位領用人簽章：</div>
-      <div class="sign-box">導師／單位主管核章：</div>
-      <div class="sign-box">衛生組經辦人簽章：</div>
+      <div class="sign-box">申請人 / 班級簽收：</div>
+      <div class="sign-box">導師 / 單位主管：</div>
+      <div class="sign-box">衛生組核章：</div>
     </div>
   </div>
-  <script>
-    window.onload = function() { window.print(); };
-  <\/script>
+  <script>window.onload = function() { window.print(); };<\/script>
 </body>
 </html>`);
       printWin.document.close();
     }
 
-    function printApplicationApprovalForm(appIds = []) {
+    function printDateRangeReport() {
+      const filteredApps = getFilteredApplicationsByDateRange();
+      if (filteredApps.length === 0) {
+        showToast('所選日期區間內目前尚無可列印的申請紀錄。', 'warning');
+        return;
+      }
+
+      const rangeLabel = formatDateRangeLabel();
+      const itemLookup = new Map(CLEANING_ITEMS.map(i => [i.id, i]));
+      const rows = [];
+      const unitSet = new Set();
+      let grandAppliedQty = 0;
+      let validApprovedQty = 0;
+      let expiredItemCount = 0;
+
+      filteredApps.forEach(app => {
+        ensureApplicationApprovedSync(app, false);
+        unitSet.add(app.className || '-');
+        const { deadlineStr, isExpired } = getApplicationExpiryInfo(app);
+        const appliedMap = getAppliedMap(app);
+        const approvedMap = getApprovedMap(app);
+        const itemIds = new Set([
+          ...Object.keys(appliedMap).map(Number),
+          ...Object.keys(approvedMap).map(Number)
+        ]);
+
+        itemIds.forEach(itemId => {
+          if (Number.isNaN(itemId)) return;
+          const appliedQty = Math.max(0, parseInt(appliedMap[itemId], 10) || 0);
+          const approvedQty = getEffectiveItemQty(app, itemId);
+          if (appliedQty <= 0 && approvedQty <= 0) return;
+
+          const item = itemLookup.get(itemId);
+          const itemLabel = item ? `#${item.id} ${item.name}` : `項目 #${itemId}`;
+          const itemNote = item && item.note ? item.note : '—';
+          const isModified = approvedQty !== appliedQty || (Array.isArray(app.modifiedApprovedItemIds) && app.modifiedApprovedItemIds.includes(itemId));
+          const isPickedUp = Boolean(app.pickedUpItems?.[itemId]);
+
+          grandAppliedQty += appliedQty;
+          if (isExpired) {
+            expiredItemCount += 1;
+          } else {
+            validApprovedQty += approvedQty;
+          }
+
+          rows.push({
+            applyDate: app.applyDate || '-',
+            deadlineStr,
+            className: app.className || '-',
+            applicant: app.applicant || '-',
+            itemId,
+            itemLabel,
+            itemNote,
+            appliedQty,
+            approvedQty,
+            isModified,
+            isExpired,
+            isPickedUp,
+            isCompleted: Boolean(app.isCompleted)
+          });
+        });
+      });
+
+      const classOrderMap = new Map(CLASSES.map((cls, i) => [cls, i]));
+      rows.sort((a, b) => {
+        const dateCmp = String(a.applyDate).localeCompare(String(b.applyDate));
+        if (dateCmp !== 0) return dateCmp;
+        const idxA = classOrderMap.has(a.className) ? classOrderMap.get(a.className) : 999;
+        const idxB = classOrderMap.has(b.className) ? classOrderMap.get(b.className) : 999;
+        if (idxA !== idxB) return idxA - idxB;
+        const clsCmp = String(a.className).localeCompare(String(b.className), 'zh-Hant');
+        if (clsCmp !== 0) return clsCmp;
+        return (a.itemId || 0) - (b.itemId || 0);
+      });
+
+      const printTime = new Date().toLocaleString('zh-TW');
+      const rowsHtml = (() => {
+        const groupPalette = ['#ffffff', '#f0fdf4', '#eff6ff', '#fefce8', '#f5f3ff'];
+        let currentGroupKey = null;
+        let groupIndex = -1;
+
+        return rows.map((r, idx) => {
+          const groupKey = `${r.applyDate}__${r.className}`;
+          const isNewGroup = groupKey !== currentGroupKey;
+          if (isNewGroup) {
+            currentGroupKey = groupKey;
+            groupIndex += 1;
+          }
+          const groupBg = groupPalette[groupIndex % groupPalette.length];
+          const groupBorderStyle = isNewGroup && idx > 0 ? 'border-top: 2px solid #475569;' : '';
+          const rowBgStyle = r.isExpired ? '' : `background-color: ${groupBg};`;
+
+          const statusHtml = r.isExpired
+            ? `<span class="badge badge-expired">⚠️ 逾 7 日作廢</span><div class="sub-note">截止：${escapeHtml(r.deadlineStr || '-')}</div>`
+            : (r.isCompleted || r.isPickedUp)
+              ? `<span class="badge badge-ok">已領取</span>`
+              : `<span class="badge badge-wait">待領取</span><div class="sub-note">限 ${escapeHtml(r.deadlineStr || '-')} 前</div>`;
+
+          return `
+            <tr class="${r.isExpired ? 'row-expired' : ''}" style="${rowBgStyle}">
+              <td class="col-center" style="${groupBorderStyle}">${idx + 1}</td>
+              <td class="col-center" style="${groupBorderStyle}"><strong>${escapeHtml(r.applyDate)}</strong></td>
+              <td class="col-center" style="${groupBorderStyle}"><strong>${escapeHtml(r.className)}</strong></td>
+              <td class="col-center" style="${groupBorderStyle}">${escapeHtml(r.applicant)}</td>
+              <td class="col-item" style="${groupBorderStyle}">${escapeHtml(r.itemLabel)}</td>
+              <td class="col-note" style="${groupBorderStyle}">${escapeHtml(r.itemNote)}</td>
+              <td class="col-num" style="${groupBorderStyle}">${r.appliedQty}</td>
+              <td class="col-num" style="${groupBorderStyle}font-weight:700;color:${r.isExpired ? '#94a3b8' : r.isModified ? '#dc2626' : '#0f172a'};">
+                ${r.isExpired ? `<span style="text-decoration:line-through;">${r.approvedQty}</span> (作廢)` : r.approvedQty}
+              </td>
+              <td class="col-center" style="${groupBorderStyle}">${statusHtml}</td>
+            </tr>
+          `;
+        }).join('');
+      })();
+
+      const printWin = window.open('', '_blank', 'width=1060,height=780');
+      if (!printWin) {
+        showToast('瀏覽器已封鎖彈出視窗，請允許彈出視窗後再列印。', 'warning');
+        return;
+      }
+
+      printWin.document.write(`<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>掃地用具區間請領明細報表（${escapeHtml(rangeLabel)}）</title>
+  <style>
+    @page { size: A4 portrait; margin: 13mm 11mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; color: #0f172a; margin: 18px; line-height: 1.45; }
+    .doc-frame { width: 100%; max-width: 940px; margin: 0 auto; padding-right: 1px; }
+    .header { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
+    .header h1 { margin: 0; font-size: 20px; letter-spacing: 1px; font-weight: 700; }
+    .header p { margin: 4px 0 0; font-size: 12px; color: #475569; }
+    .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; border: 1px solid #94a3b8; }
+    .meta-table td { border: 1px solid #94a3b8; padding: 7px 12px; background: #f8fafc; }
+    .meta-label { color: #475569; font-weight: 600; width: 15%; background: #f1f5f9 !important; }
+    .meta-val { width: 35%; }
+    .policy-banner { border: 1px solid #fecdd3; background: #fff1f2; color: #9f1239; border-radius: 6px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; border: 1.5px solid #64748b; }
+    table.data-table th, table.data-table td { border: 1px solid #94a3b8; padding: 6px 5px; word-break: break-word; overflow-wrap: break-word; vertical-align: middle; }
+    table.data-table th:last-child, table.data-table td:last-child, .meta-table td:last-child { border-right: 1.5px solid #64748b !important; }
+    table.data-table th { background: #e2e8f0; font-weight: 700; text-align: center; color: #0f172a; }
+    .col-center { text-align: center; }
+    .col-item { text-align: left; font-weight: 600; color: #0f172a; }
+    .col-note { text-align: left; color: #475569; font-size: 11.5px; }
+    .col-num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.row-expired { background: #fff1f2; color: #881337; }
+    .badge { display: inline-block; padding: 2px 4px; border-radius: 4px; font-size: 10px; font-weight: 700; max-width: 100%; line-height: 1.25; }
+    .badge-expired { background: #e11d48; color: #ffffff; }
+    .badge-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge-wait { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .sub-note { font-size: 9.5px; color: #64748b; margin-top: 2px; line-height: 1.2; }
+    table.data-table tfoot td { background: #f1f5f9; font-weight: 700; border-top: 2px solid #475569; }
+    .sign-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; font-size: 13px; }
+    .sign-box { border-bottom: 1px solid #334155; padding-bottom: 6px; }
+    @media print {
+      body { margin: 0; padding: 0; }
+      .doc-frame { max-width: none; width: 100%; padding-right: 1px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-frame">
+    <div class="header">
+      <h1>掃地用具區間請領明細報表</h1>
+      <p>學務處衛生組 · 區間申請與核發彙整清單</p>
+    </div>
+
+    <table class="meta-table">
+      <tr>
+        <td class="meta-label">查詢申請區間</td>
+        <td class="meta-val"><strong>${escapeHtml(rangeLabel)}</strong></td>
+        <td class="meta-label">區間申請單數</td>
+        <td class="meta-val"><strong>${filteredApps.length} 筆</strong>（共 ${unitSet.size} 個單位）</td>
+      </tr>
+      <tr>
+        <td class="meta-label">有效核定總數</td>
+        <td class="meta-val"><strong style="color:#15803d;">${validApprovedQty} 件</strong> <span style="color:#64748b;font-size:12px;">（原申請 ${grandAppliedQty} 件）</span></td>
+        <td class="meta-label">列印時間</td>
+        <td class="meta-val">${escapeHtml(printTime)}</td>
+      </tr>
+    </table>
+
+    <div class="policy-banner">
+      <span>※ 領用規定提醒：超過提出申請日的 7 日（含週六、週日）後，該班級申請視為逾時作廢，不予核發。</span>
+      <span>${expiredItemCount > 0 ? `區間內含 ${expiredItemCount} 項逾時作廢` : '區間內全部有效'}</span>
+    </div>
+
+    <table class="data-table">
+      <colgroup>
+        <col style="width: 5%;" />
+        <col style="width: 11%;" />
+        <col style="width: 10%;" />
+        <col style="width: 9%;" />
+        <col style="width: 24%;" />
+        <col style="width: 11%;" />
+        <col style="width: 7%;" />
+        <col style="width: 9%;" />
+        <col style="width: 14%;" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>項次</th>
+          <th>申請日期</th>
+          <th>班級/單位</th>
+          <th>申請人</th>
+          <th>掃地用具項目</th>
+          <th>領用備註</th>
+          <th>申請<br/>數量</th>
+          <th>核定<br/>數量</th>
+          <th>領取狀態 /<br/>逾時訊息</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="6" style="text-align:right;">區間請領合計（有效核定）：</td>
+          <td class="col-num">${grandAppliedQty} 件</td>
+          <td class="col-num" style="color:#15803d;">${validApprovedQty} 件</td>
+          <td class="col-center">${expiredItemCount > 0 ? `<span style="color:#e11d48;">作廢 ${expiredItemCount} 項</span>` : '全部有效'}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="sign-grid">
+      <div class="sign-box">承辦人簽章：</div>
+      <div class="sign-box">衛生組長核章：</div>
+      <div class="sign-box">學務主任核章：</div>
+    </div>
+  </div>
+  <script>window.onload = function() { window.print(); };<\/script>
+</body>
+</html>`);
+      printWin.document.close();
+    }
+
+    function printApplicationApprovalForm(appIds = null) {
       const targetApps = Array.isArray(appIds) && appIds.length > 0
         ? state.applications.filter(app => appIds.includes(app.id))
         : state.applications;
@@ -3816,136 +4330,95 @@
         const { deadlineStr, isExpired } = getApplicationExpiryInfo(app);
         const appliedMap = getAppliedMap(app);
         const approvedMap = getApprovedMap(app);
-        const itemIds = Array.from(new Set([
-          ...Object.keys(appliedMap).map(Number),
-          ...Object.keys(approvedMap).map(Number)
-        ])).filter(id => !Number.isNaN(id));
 
-        const rows = [];
-        let totalApplied = 0;
-        let totalApproved = 0;
+        const itemRows = Object.entries(appliedMap)
+          .filter(([, q]) => (parseInt(q, 10) || 0) > 0)
+          .map(([rawId, rawQty], rowIdx) => {
+            const itemId = Number(rawId);
+            const appliedQty = Math.max(0, parseInt(rawQty, 10) || 0);
+            const approvedQty = getEffectiveItemQty(app, itemId);
+            const item = itemLookup.get(itemId);
+            const itemName = item ? `#${item.id} ${item.name}` : `項目 #${itemId}`;
+            const itemNote = item && item.note ? item.note : '—';
+            const isPickedUp = Boolean(app.pickedUpItems?.[itemId]);
 
-        itemIds.forEach(itemId => {
-          const appliedQty = Math.max(0, parseInt(appliedMap[itemId], 10) || 0);
-          const approvedQty = getEffectiveItemQty(app, itemId);
-          if (appliedQty <= 0 && approvedQty <= 0) return;
-
-          const item = itemLookup.get(itemId);
-          const itemLabel = item ? `#${item.id} ${item.name}` : `項目 #${itemId}`;
-          const itemNote = item && item.note ? item.note : '—';
-          const isModified = approvedQty !== appliedQty || (Array.isArray(app.modifiedApprovedItemIds) && app.modifiedApprovedItemIds.includes(itemId));
-          const isPickedUp = Boolean(app.pickedUpItems?.[itemId]);
-
-          totalApplied += appliedQty;
-          totalApproved += isExpired ? 0 : approvedQty;
-
-          rows.push({
-            itemLabel,
-            itemNote,
-            appliedQty,
-            approvedQty,
-            isModified,
-            isPickedUp
-          });
-        });
-
-        const rowsHtml = rows.length > 0
-          ? rows.map((r, idx) => `
-              <tr class="${isExpired ? 'row-expired' : ''}">
-                <td class="col-center">${idx + 1}</td>
-                <td class="col-item">${escapeHtml(r.itemLabel)}</td>
-                <td class="col-note">${escapeHtml(r.itemNote)}</td>
-                <td class="col-num">${r.appliedQty}</td>
-                <td class="col-num" style="font-weight:700;color:${isExpired ? '#94a3b8' : r.isModified ? '#dc2626' : '#0f172a'};">
-                  ${isExpired ? `<span style="text-decoration:line-through;">${r.approvedQty}</span> (作廢)` : r.approvedQty}
-                </td>
-                <td class="col-center">${isExpired ? '已逾7日作廢' : r.isPickedUp ? '已領取' : '□ 已領取'}</td>
+            return `
+              <tr>
+                <td class="col-center">${rowIdx + 1}</td>
+                <td class="col-item">${escapeHtml(itemName)}</td>
+                <td class="col-note">${escapeHtml(itemNote)}</td>
+                <td class="col-num">${appliedQty}</td>
+                <td class="col-num" style="font-weight:700;color:${isExpired ? '#94a3b8' : '#15803d'};">${isExpired ? '作廢' : approvedQty}</td>
+                <td class="col-center">${isExpired ? '已逾7日作廢' : isPickedUp ? '☑ 已領取' : '☐ 未領取'}</td>
               </tr>
-            `).join('')
-          : `<tr><td colspan="6" style="text-align:center;padding:20px;color:#64748b;">本申請單無請領項目</td></tr>`;
+            `;
+          }).join('');
 
         return `
-          <div class="doc-frame ${pageIdx > 0 ? 'page-break' : ''}">
+          <div class="doc-page ${pageIdx < targetApps.length - 1 ? 'page-break' : ''}">
             <div class="header">
-              <h1>班級／單位掃地用具請領核定單</h1>
-              <p>學務處衛生組 · 掃具申請與核發簽收憑證（第 ${pageIdx + 1} / ${targetApps.length} 份）</p>
+              <h1>掃地用具請領核定申請單</h1>
+              <p>學務處衛生組 · 憑單於每週一、三、五午休時段領取</p>
             </div>
-
             <table class="meta-table">
               <tr>
-                <td class="meta-label">申請班級/單位</td>
+                <td class="meta-label">申請班級 / 單位</td>
                 <td class="meta-val"><strong>${escapeHtml(app.className)}</strong></td>
-                <td class="meta-label">申請日期</td>
-                <td class="meta-val"><strong>${escapeHtml(app.applyDate || '-')}</strong></td>
-              </tr>
-              <tr>
-                <td class="meta-label">申請人</td>
-                <td class="meta-val"><strong>${escapeHtml(app.applicant || '-')}</strong></td>
-                <td class="meta-label">預定請領日期</td>
-                <td class="meta-val">${escapeHtml(app.pickupDate || app.applyDate || '-')}（截止日：${escapeHtml(deadlineStr || '-')}）</td>
-              </tr>
-              <tr>
                 <td class="meta-label">申請單號</td>
                 <td class="meta-val">${escapeHtml(app.id)}</td>
+              </tr>
+              <tr>
+                <td class="meta-label">申請日期</td>
+                <td class="meta-val">${escapeHtml(app.applyDate || '-')}</td>
+                <td class="meta-label">申請人</td>
+                <td class="meta-val"><strong>${escapeHtml(app.applicant || '-')}</strong></td>
+              </tr>
+              <tr>
+                <td class="meta-label">領取截止期限</td>
+                <td class="meta-val" style="color:#be123c;font-weight:700;">${escapeHtml(deadlineStr || '-')}（逾7日作廢）</td>
                 <td class="meta-label">列印時間</td>
                 <td class="meta-val">${escapeHtml(printTime)}</td>
               </tr>
             </table>
-
-            <div class="policy-banner">
-              <span>※ 領用規定提醒：超過提出申請日的 7 日（含週六、週日）後，該班級申請視為逾時作廢，不予核發。</span>
-              <span>${isExpired ? '⚠️ 本單已逾 7 日作廢' : app.isCompleted ? '✅ 本單已領完結案' : '有效期限內'}</span>
-            </div>
-
             <table class="data-table">
               <colgroup>
-                <col style="width: 8%;" />
-                <col style="width: 34%;" />
+                <col style="width: 7%;" />
+                <col style="width: 35%;" />
                 <col style="width: 20%;" />
-                <col style="width: 12%;" />
-                <col style="width: 13%;" />
-                <col style="width: 13%;" />
+                <col style="width: 11%;" />
+                <col style="width: 11%;" />
+                <col style="width: 16%;" />
               </colgroup>
               <thead>
                 <tr>
                   <th>項次</th>
-                  <th>申請項目</th>
-                  <th>領用備註</th>
+                  <th>申請項目名稱</th>
+                  <th>領用說明</th>
                   <th>申請數量</th>
                   <th>核定數量</th>
-                  <th>領取確認</th>
+                  <th>領取簽收欄</th>
                 </tr>
               </thead>
-              <tbody>${rowsHtml}</tbody>
+              <tbody>${itemRows}</tbody>
               <tfoot>
                 <tr>
                   <td colspan="3" style="text-align:right;">合計件數：</td>
-                  <td class="col-num">${totalApplied} 件</td>
-                  <td class="col-num" style="color:${isExpired ? '#e11d48' : '#15803d'};">${isExpired ? '0 件 (作廢)' : `${totalApproved} 件`}</td>
-                  <td class="col-center">共 ${rows.length} 項</td>
+                  <td class="col-num">${app.totalQty} 件</td>
+                  <td class="col-num" style="color:#15803d;">${isExpired ? '0 件 (作廢)' : `${app.approvedTotalQty} 件`}</td>
+                  <td class="col-center">${app.isCompleted ? '✅ 已領完結案' : '待領取'}</td>
                 </tr>
               </tfoot>
             </table>
-
             <div class="sign-grid">
-              <div class="sign-box">
-                <div class="sign-title">申請人簽章</div>
-                <div class="sign-prefill">申請人：${escapeHtml(app.applicant || '')}</div>
-              </div>
-              <div class="sign-box">
-                <div class="sign-title">導師／單位主管簽章</div>
-                <div class="sign-prefill">&nbsp;</div>
-              </div>
-              <div class="sign-box">
-                <div class="sign-title">衛生組核章</div>
-                <div class="sign-prefill">&nbsp;</div>
-              </div>
+              <div class="sign-box">申請人簽章：</div>
+              <div class="sign-box">導師 / 單位主管簽章：</div>
+              <div class="sign-box">衛生組核章：</div>
             </div>
           </div>
         `;
       }).join('');
 
-      const printWin = window.open('', '_blank', 'width=1024,height=760');
+      const printWin = window.open('', '_blank', 'width=980,height=760');
       if (!printWin) {
         showToast('瀏覽器已封鎖彈出視窗，請允許彈出視窗後再列印。', 'warning');
         return;
@@ -3955,39 +4428,31 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <title>班級掃地用具請領核定單</title>
+  <title>掃地用具請領核定申請單（共 ${targetApps.length} 份）</title>
   <style>
     @page { size: A4 portrait; margin: 14mm 12mm; }
-    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; color: #0f172a; margin: 20px; line-height: 1.45; }
-    .doc-frame { max-width: 900px; margin: 0 auto; }
-    .page-break { page-break-before: always; margin-top: 32px; }
+    * { box-sizing: border-box; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; color: #0f172a; margin: 18px; line-height: 1.45; }
+    .doc-page { max-width: 880px; margin: 0 auto 28px; }
+    .page-break { page-break-after: always; break-after: page; }
     .header { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
-    .header h1 { margin: 0; font-size: 21px; letter-spacing: 1.5px; font-weight: 700; }
+    .header h1 { margin: 0; font-size: 20px; letter-spacing: 1px; font-weight: 700; }
     .header p { margin: 4px 0 0; font-size: 12px; color: #475569; }
-    .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; }
-    .meta-table td { border: 1px solid #94a3b8; padding: 7px 12px; background: #ffffff; }
-    .meta-label { color: #334155; font-weight: 700; width: 16%; background: #f1f5f9 !important; }
-    .meta-val { width: 34%; }
-    .policy-banner { border: 1px solid #fecdd3; background: #fff1f2; color: #9f1239; border-radius: 6px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
-    table.data-table th, table.data-table td { border: 1px solid #94a3b8; padding: 8px 10px; word-break: break-word; overflow-wrap: break-word; vertical-align: middle; }
-    table.data-table th { background: #e2e8f0; font-weight: 700; text-align: center; color: #0f172a; }
+    .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13px; }
+    .meta-table td { border: 1px solid #cbd5e1; padding: 7px 12px; background: #f8fafc; }
+    .meta-label { color: #475569; font-weight: 600; width: 18%; background: #f1f5f9 !important; }
+    .meta-val { width: 32%; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }
+    table.data-table th, table.data-table td { border: 1px solid #94a3b8; padding: 8px 8px; word-break: break-word; vertical-align: middle; }
+    table.data-table th { background: #e2e8f0; font-weight: 700; text-align: center; }
     .col-center { text-align: center; }
     .col-item { text-align: left; font-weight: 600; }
     .col-note { text-align: left; color: #475569; font-size: 12px; }
     .col-num { text-align: right; font-variant-numeric: tabular-nums; }
-    tr.row-expired { background: #fff1f2; color: #881337; }
     table.data-table tfoot td { background: #f1f5f9; font-weight: 700; border-top: 2px solid #475569; }
-    .sign-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .sign-box { border: 1px solid #64748b; border-radius: 6px; padding: 10px 12px; min-height: 86px; display: flex; flex-direction: column; justify-content: space-between; }
-    .sign-title { font-size: 13px; font-weight: 700; color: #0f172a; border-bottom: 1px dashed #cbd5e1; padding-bottom: 4px; }
-    .sign-prefill { font-size: 12px; color: #475569; margin-top: 28px; }
-    @media print {
-      body { margin: 0; }
-      .doc-frame { max-width: none; }
-      .page-break { margin-top: 0; }
-    }
+    .sign-grid { margin-top: 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; font-size: 13px; }
+    .sign-box { border-bottom: 1px solid #334155; padding-bottom: 24px; }
+    @media print { body { margin: 0; } .doc-page { max-width: none; margin: 0; } }
   </style>
 </head>
 <body>
@@ -3999,163 +4464,96 @@
     }
 
     function printAllClassesReport() {
-      const stats = computeStatistics();
       const appliedUnits = CLASSES.filter(cls => state.applications.some(app => app.className === cls));
-
       if (appliedUnits.length === 0) {
-        showToast('目前尚無任何班級或單位的請領紀錄可列印。', 'warning');
+        showToast('目前尚無已請領的班級或單位紀錄可列印。', 'warning');
         return;
       }
 
       const itemLookup = new Map(CLEANING_ITEMS.map(i => [i.id, i]));
       const printTime = new Date().toLocaleString('zh-TW');
 
-      const pagesHtml = appliedUnits.map((unitName, pageIdx) => {
+      const unitSectionsHtml = appliedUnits.map((unitName, idx) => {
         const unitApps = state.applications.filter(app => app.className === unitName);
+        let unitApplied = 0;
+        let unitValidApproved = 0;
         const rows = [];
-        let grandAppliedQty = 0;
-        let validApprovedQty = 0;
-        let expiredCount = 0;
 
         unitApps.forEach(app => {
           ensureApplicationApprovedSync(app, false);
           const { deadlineStr, isExpired } = getApplicationExpiryInfo(app);
           const appliedMap = getAppliedMap(app);
-          const approvedMap = getApprovedMap(app);
-          const itemIds = new Set([
-            ...Object.keys(appliedMap).map(Number),
-            ...Object.keys(approvedMap).map(Number)
-          ]);
-
-          itemIds.forEach(itemId => {
-            if (Number.isNaN(itemId)) return;
-            const appliedQty = Math.max(0, parseInt(appliedMap[itemId], 10) || 0);
+          Object.entries(appliedMap).forEach(([rawId, rawQty]) => {
+            const appliedQty = Math.max(0, parseInt(rawQty, 10) || 0);
+            if (appliedQty <= 0) return;
+            const itemId = Number(rawId);
             const approvedQty = getEffectiveItemQty(app, itemId);
-            if (appliedQty <= 0 && approvedQty <= 0) return;
-
             const item = itemLookup.get(itemId);
-            const itemLabel = item ? `#${item.id} ${item.name}` : `項目 #${itemId}`;
-            const itemNote = item && item.note ? item.note : '—';
-            const isModified = approvedQty !== appliedQty || (Array.isArray(app.modifiedApprovedItemIds) && app.modifiedApprovedItemIds.includes(itemId));
-            const isPickedUp = Boolean(app.pickedUpItems?.[itemId]);
-
-            grandAppliedQty += appliedQty;
-            if (isExpired) {
-              expiredCount += 1;
-            } else {
-              validApprovedQty += approvedQty;
-            }
-
+            unitApplied += appliedQty;
+            if (!isExpired) unitValidApproved += approvedQty;
             rows.push({
               applyDate: app.applyDate || '-',
-              deadlineStr,
               applicant: app.applicant || '-',
-              itemLabel,
-              itemNote,
+              itemName: item ? `#${item.id} ${item.name}` : `項目 #${itemId}`,
               appliedQty,
               approvedQty,
-              isModified,
               isExpired,
-              isPickedUp,
-              isCompleted: Boolean(app.isCompleted)
+              isPickedUp: Boolean(app.pickedUpItems?.[itemId]),
+              deadlineStr
             });
           });
         });
 
-        const rowsHtml = rows.map((r, idx) => {
-          const statusHtml = r.isExpired
-            ? `<span class="badge badge-expired">⚠️ 逾 7 日作廢</span><div class="sub-note">截止：${escapeHtml(r.deadlineStr || '-')}</div>`
-            : (r.isCompleted || r.isPickedUp)
-              ? `<span class="badge badge-ok">已領取</span>`
-              : `<span class="badge badge-wait">待領取</span><div class="sub-note">限 ${escapeHtml(r.deadlineStr || '-')} 前</div>`;
-
-          return `
-            <tr class="${r.isExpired ? 'row-expired' : ''}">
-              <td class="col-center">${idx + 1}</td>
-              <td class="col-center">${escapeHtml(r.applyDate)}</td>
-              <td class="col-center">${escapeHtml(r.applicant)}</td>
-              <td class="col-item">${escapeHtml(r.itemLabel)}</td>
-              <td class="col-note">${escapeHtml(r.itemNote)}</td>
-              <td class="col-num">${r.appliedQty}</td>
-              <td class="col-num" style="font-weight:700;color:${r.isExpired ? '#94a3b8' : r.isModified ? '#dc2626' : '#0f172a'};">
-                ${r.isExpired ? `<span style="text-decoration:line-through;">${r.approvedQty}</span> (作廢)` : r.approvedQty}
-              </td>
-              <td class="col-center">${statusHtml}</td>
-            </tr>
-          `;
-        }).join('');
+        const rowsHtml = rows.map((r, rIdx) => `
+          <tr>
+            <td style="text-align:center;">${rIdx + 1}</td>
+            <td style="text-align:center;">${escapeHtml(r.applyDate)}</td>
+            <td style="text-align:center;">${escapeHtml(r.applicant)}</td>
+            <td>${escapeHtml(r.itemName)}</td>
+            <td style="text-align:right;">${r.appliedQty}</td>
+            <td style="text-align:right;font-weight:700;color:${r.isExpired ? '#94a3b8' : '#15803d'};">${r.isExpired ? '作廢' : r.approvedQty}</td>
+            <td style="text-align:center;">${r.isExpired ? '逾7日作廢' : r.isPickedUp ? '已領取' : '待領取'}</td>
+          </tr>
+        `).join('');
 
         return `
-          <div class="doc-frame ${pageIdx > 0 ? 'page-break' : ''}">
+          <div class="unit-block ${idx < appliedUnits.length - 1 ? 'page-break' : ''}">
             <div class="header">
-              <h1>掃地用具請領明細表（各班級/單位分頁報表）</h1>
-              <p>學務處衛生組 · 第 ${pageIdx + 1} / ${appliedUnits.length} 單位 · 全校已領取總件數：${stats.grandTotal} 件</p>
+              <h1>${escapeHtml(unitName)} — 掃地用具請領明細表</h1>
+              <p>學務處衛生組 · 列印時間：${escapeHtml(printTime)}</p>
             </div>
-
-            <table class="meta-table">
-              <tr>
-                <td class="meta-label">請領單位</td>
-                <td class="meta-val"><strong>${escapeHtml(unitName)}</strong></td>
-                <td class="meta-label">申請單數</td>
-                <td class="meta-val"><strong>${unitApps.length} 筆</strong>${expiredCount > 0 ? ` <span style="color:#e11d48;font-weight:700;">（含 ${expiredCount} 項逾時作廢）</span>` : ''}</td>
-              </tr>
-              <tr>
-                <td class="meta-label">有效核定總數</td>
-                <td class="meta-val"><strong style="color:#15803d;">${validApprovedQty} 件</strong> <span style="color:#64748b;font-size:12px;">（原申請 ${grandAppliedQty} 件）</span></td>
-                <td class="meta-label">列印時間</td>
-                <td class="meta-val">${escapeHtml(printTime)}</td>
-              </tr>
-            </table>
-
-            <div class="policy-banner">
-              <span>※ 領用規定提醒：超過提出申請日的 7 日（含週六、週日）後，該班級申請視為逾時作廢，不予核發。</span>
-              ${expiredCount > 0 ? `<span>本單位目前有 ${expiredCount} 筆項目已逾 7 日作廢</span>` : `<span>目前無逾時作廢項目</span>`}
-            </div>
-
-            <table class="data-table">
-              <colgroup>
-                <col style="width: 6%;" />
-                <col style="width: 12%;" />
-                <col style="width: 10%;" />
-                <col style="width: 28%;" />
-                <col style="width: 14%;" />
-                <col style="width: 8%;" />
-                <col style="width: 9%;" />
-                <col style="width: 13%;" />
-              </colgroup>
+            <table>
               <thead>
                 <tr>
-                  <th>項次</th>
-                  <th>申請日期</th>
-                  <th>申請人</th>
-                  <th>掃地用具項目</th>
-                  <th>領用備註</th>
-                  <th>申請<br/>數量</th>
-                  <th>核定<br/>數量</th>
-                  <th>領取狀態 /<br/>逾時訊息</th>
+                  <th style="width:7%;">項次</th>
+                  <th style="width:14%;">申請日期</th>
+                  <th style="width:14%;">申請人</th>
+                  <th style="width:33%;">掃地用具項目</th>
+                  <th style="width:10%;">申請數量</th>
+                  <th style="width:10%;">核定數量</th>
+                  <th style="width:12%;">狀態</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
               <tfoot>
                 <tr>
-                  <td colspan="5" style="text-align:right;">本單位請領合計（有效核定）：</td>
-                  <td class="col-num">${grandAppliedQty} 件</td>
-                  <td class="col-num" style="color:#15803d;">${validApprovedQty} 件</td>
-                  <td class="col-center">${expiredCount > 0 ? `<span style="color:#e11d48;">作廢 ${expiredCount} 項</span>` : '全部有效'}</td>
+                  <td colspan="4" style="text-align:right;font-weight:700;">${escapeHtml(unitName)} 合計：</td>
+                  <td style="text-align:right;font-weight:700;">${unitApplied} 件</td>
+                  <td style="text-align:right;font-weight:700;color:#15803d;">${unitValidApproved} 件</td>
+                  <td></td>
                 </tr>
               </tfoot>
             </table>
-
             <div class="sign-grid">
-              <div class="sign-box">班級／單位領用人簽章：</div>
-              <div class="sign-box">導師／單位主管核章：</div>
-              <div class="sign-box">衛生組經辦人簽章：</div>
+              <div class="sign-box">班級 / 單位簽收：</div>
+              <div class="sign-box">導師 / 主管簽章：</div>
+              <div class="sign-box">衛生組核章：</div>
             </div>
           </div>
         `;
       }).join('');
 
-      const printWin = window.open('', '_blank', 'width=1024,height=760');
+      const printWin = window.open('', '_blank', 'width=980,height=760');
       if (!printWin) {
         showToast('瀏覽器已封鎖彈出視窗，請允許彈出視窗後再列印。', 'warning');
         return;
@@ -4165,49 +4563,28 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <title>各班級/單位掃地用具請領明細報表</title>
+  <title>各班級/單位掃地用具請領報表（共 ${appliedUnits.length} 單位）</title>
   <style>
     @page { size: A4 portrait; margin: 14mm 12mm; }
     * { box-sizing: border-box; }
-    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; color: #0f172a; margin: 20px; line-height: 1.45; }
-    .doc-frame { max-width: 920px; margin: 0 auto; }
-    .page-break { page-break-before: always; margin-top: 32px; }
-    .header { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
-    .header h1 { margin: 0; font-size: 20px; letter-spacing: 1px; font-weight: 700; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: #0f172a; margin: 18px; }
+    .unit-block { max-width: 880px; margin: 0 auto 24px; }
+    .page-break { page-break-after: always; break-after: page; }
+    .header { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; }
+    .header h1 { margin: 0; font-size: 19px; }
     .header p { margin: 4px 0 0; font-size: 12px; color: #475569; }
-    .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; }
-    .meta-table td { border: 1px solid #cbd5e1; padding: 7px 12px; background: #f8fafc; }
-    .meta-label { color: #475569; font-weight: 600; width: 14%; background: #f1f5f9 !important; }
-    .meta-val { width: 36%; }
-    .policy-banner { border: 1px solid #fecdd3; background: #fff1f2; color: #9f1239; border-radius: 6px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }
-    table.data-table th, table.data-table td { border: 1px solid #94a3b8; padding: 7px 8px; word-break: break-word; overflow-wrap: break-word; vertical-align: middle; }
-    table.data-table th { background: #e2e8f0; font-weight: 700; text-align: center; color: #0f172a; }
-    .col-center { text-align: center; }
-    .col-item { text-align: left; font-weight: 600; color: #0f172a; }
-    .col-note { text-align: left; color: #475569; font-size: 12px; }
-    .col-num { text-align: right; font-variant-numeric: tabular-nums; }
-    tr.row-expired { background: #fff1f2; color: #881337; }
-    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .badge-expired { background: #e11d48; color: #ffffff; }
-    .badge-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .badge-wait { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-    .sub-note { font-size: 10.5px; color: #64748b; margin-top: 2px; }
-    table.data-table tfoot td { background: #f1f5f9; font-weight: 700; border-top: 2px solid #475569; }
-    .sign-grid { margin-top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; font-size: 13px; }
-    .sign-box { border-bottom: 1px solid #334155; padding-bottom: 6px; }
-    @media print {
-      body { margin: 0; }
-      .doc-frame { max-width: none; }
-      .page-break { margin-top: 0; }
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { border: 1px solid #94a3b8; padding: 7px 8px; }
+    th { background: #e2e8f0; }
+    tfoot td { background: #f1f5f9; border-top: 2px solid #475569; }
+    .sign-grid { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; font-size: 13px; }
+    .sign-box { border-bottom: 1px solid #334155; padding-bottom: 20px; }
+    @media print { body { margin: 0; } .unit-block { max-width: none; margin: 0; } }
   </style>
 </head>
 <body>
-  ${pagesHtml}
-  <script>
-    window.onload = function() { window.print(); };
-  <\/script>
+  ${unitSectionsHtml}
+  <script>window.onload = function() { window.print(); };<\/script>
 </body>
 </html>`);
       printWin.document.close();
@@ -4216,148 +4593,57 @@
     function printSummaryReport() {
       const stats = computeStatistics();
       const printTime = new Date().toLocaleString('zh-TW');
-      const isMatrixMode = state.summaryViewMode === 'matrix';
+      const isMatrix = state.summaryViewMode === 'matrix';
 
-      const printWin = window.open('', '_blank', 'width=1180,height=800');
+      const printWin = window.open('', '_blank', 'width=1120,height=780');
       if (!printWin) {
         showToast('瀏覽器已封鎖彈出視窗，請允許彈出視窗後再列印。', 'warning');
         return;
       }
 
-      if (!isMatrixMode) {
-        // 模式 A：品項總表＋班級明細（含各項目數量長條圖報表）
-        const keyword = state.chartKeyword.trim().toLowerCase();
-        const chartItems = CLEANING_ITEMS.filter(item => {
-          const qty = stats.itemTotals[item.id] || 0;
-          if (state.chartOnlyPositive && qty <= 0) return false;
-          if (state.chartSelectedItemIds.size > 0 && !state.chartSelectedItemIds.has(item.id)) return false;
-          if (!keyword) return true;
-          return String(item.id).includes(keyword) || item.name.toLowerCase().includes(keyword);
-        });
+      if (isMatrix) {
+        const targetClasses = state.matrixClassFilter === 'ONLY_APPLIED'
+          ? CLASSES.filter(cls => stats.appliedClassSet.has(cls))
+          : CLASSES;
 
-        const maxQty = Math.max(1, ...chartItems.map(item => stats.itemTotals[item.id] || 0));
-        const chartRowsHtml = chartItems.length > 0
-          ? chartItems.map(item => {
-              const qty = stats.itemTotals[item.id] || 0;
-              const pct = qty > 0 ? Math.max(3, Math.round((qty / maxQty) * 100)) : 0;
-              const unitCnt = Object.keys(stats.itemClassBreakdown[item.id] || {}).length;
-              return `
-                <div class="bar-row">
-                  <div class="bar-label">
-                    <span class="bar-name"><strong>#${item.id}</strong> ${escapeHtml(item.name)}</span>
-                    <span class="bar-val">${qty} 件${unitCnt > 0 ? `（${unitCnt} 單位）` : ''}</span>
-                  </div>
-                  <div class="bar-track">
-                    <div class="bar-fill" style="width:${pct}%;background:${qty > 0 ? '#059669' : 'transparent'};"></div>
-                  </div>
-                </div>
-              `;
-            }).join('')
-          : `<div style="text-align:center;padding:16px;color:#64748b;font-size:12px;">無符合長條圖篩選條件之掃具項目</div>`;
-
-        const summaryRowsHtml = CLEANING_ITEMS.map(item => {
-          const total = stats.itemTotals[item.id] || 0;
-          const breakdown = stats.itemClassBreakdown[item.id] || {};
-          const classEntries = Object.entries(breakdown).sort((a, b) => b[1] - a[1]);
-          const detailText = classEntries.length > 0
-            ? classEntries.map(([cls, q]) => `${escapeHtml(cls)}×${q}`).join('、')
-            : '—';
-
-          return `
-            <tr style="${total > 0 ? '' : 'color:#94a3b8;'}">
-              <td class="col-center">${item.id}</td>
-              <td class="col-left">
-                <strong>${escapeHtml(item.name)}</strong>
-                ${item.note ? `<div style="color:#dc2626;font-size:11px;font-weight:700;">${escapeHtml(item.note)}</div>` : ''}
-              </td>
-              <td class="col-num" style="font-weight:700;color:${total > 0 ? '#047857' : '#94a3b8'};">${total}</td>
-              <td class="col-center">${classEntries.length} 單位</td>
-              <td class="col-left" style="font-size:11.5px;">${detailText}</td>
-            </tr>
-          `;
+        const headerCols = CLEANING_ITEMS.map(item => `<th>#${item.id}<br/><span style="font-weight:400;font-size:9px;">${escapeHtml(item.name)}</span></th>`).join('');
+        const bodyRows = targetClasses.map(cls => {
+          const itemMap = stats.classMatrix[cls] || {};
+          const rowTotal = stats.classPickedUpTotals[cls] || 0;
+          const cells = CLEANING_ITEMS.map(item => {
+            const q = itemMap[item.id] || 0;
+            return `<td style="text-align:center;${q > 0 ? 'font-weight:700;background:#ecfdf5;' : 'color:#cbd5e1;'}">${q > 0 ? q : '-'}</td>`;
+          }).join('');
+          return `<tr><td style="font-weight:700;white-space:nowrap;">${escapeHtml(cls)}</td><td style="text-align:right;font-weight:700;">${rowTotal}</td>${cells}</tr>`;
         }).join('');
+        const footerCols = CLEANING_ITEMS.map(item => `<td style="text-align:center;font-weight:700;">${stats.itemTotals[item.id] || 0}</td>`).join('');
 
         printWin.document.write(`<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <title>掃具數量統計總表（各項目數量長條圖與品項明細報表）</title>
+  <title>班級×掃具交叉表</title>
   <style>
-    @page { size: A4 portrait; margin: 12mm 12mm; }
+    @page { size: A4 landscape; margin: 10mm 8mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; color: #0f172a; margin: 18px; line-height: 1.4; }
-    .doc-wrap { max-width: 920px; margin: 0 auto; }
-    .header { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; }
-    .header h1 { margin: 0; font-size: 20px; letter-spacing: 1px; }
-    .header p { margin: 3px 0 0; font-size: 12px; color: #475569; }
-    .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; font-size: 12px; }
-    .meta-box { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; padding: 7px 10px; }
-    .meta-box span { display: block; color: #64748b; font-size: 11px; }
-    .meta-box strong { font-size: 14px; color: #0f172a; }
-    .section-title { font-size: 14px; font-weight: 700; color: #0f172a; border-left: 4px solid #059669; padding-left: 8px; margin: 14px 0 8px; }
-    .chart-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; background: #ffffff; margin-bottom: 16px; }
-    .bar-row { margin-bottom: 6px; page-break-inside: avoid; }
-    .bar-row:last-child { margin-bottom: 0; }
-    .bar-label { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 2px; }
-    .bar-val { font-weight: 700; color: #047857; }
-    .bar-track { width: 100%; height: 9px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
-    th, td { border: 1px solid #94a3b8; padding: 6px 7px; word-break: break-word; overflow-wrap: break-word; vertical-align: middle; }
-    th { background: #e2e8f0; font-weight: 700; text-align: center; }
-    .col-center { text-align: center; }
-    .col-left { text-align: left; }
-    .col-num { text-align: right; font-variant-numeric: tabular-nums; }
-    tfoot td { background: #ecfdf5; font-weight: 700; border-top: 2px solid #059669; }
-    @media print { body { margin: 0; } .doc-wrap { max-width: none; } }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: #0f172a; margin: 12px; }
+    h1 { text-align: center; font-size: 18px; margin: 0 0 4px; }
+    .sub { text-align: center; font-size: 11px; color: #475569; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 10px; }
+    th, td { border: 1px solid #94a3b8; padding: 4px 3px; }
+    th { background: #e2e8f0; }
+    tfoot td { background: #d1fae5; border-top: 2px solid #047857; }
+    @media print { body { margin: 0; } }
   </style>
 </head>
 <body>
-  <div class="doc-wrap">
-    <div class="header">
-      <h1>掃具數量統計總表（品項總表＋班級明細）</h1>
-      <p>學務處衛生組 · 統計基準：僅納入已勾選「已領取」之核定數量 · 列印時間：${escapeHtml(printTime)}</p>
-    </div>
-
-    <div class="meta-grid">
-      <div class="meta-box"><span>累計申請單數</span><strong>${state.applications.length} 筆</strong></div>
-      <div class="meta-box"><span>已領取單位數</span><strong>${stats.appliedClassSet.size} / ${CLASSES.length} 單位</strong></div>
-      <div class="meta-box"><span>有請領品項數</span><strong>${stats.activeItemCount} / ${CLEANING_ITEMS.length} 項</strong></div>
-      <div class="meta-box"><span>全校已領取總件數</span><strong style="color:#047857;">${stats.grandTotal} 件</strong></div>
-    </div>
-
-    <div class="section-title">一、各項目數量長條圖報表（顯示 ${chartItems.length} 項）</div>
-    <div class="chart-box">${chartRowsHtml}</div>
-
-    <div class="section-title">二、掃地用具品項總量與各班級請領明細表</div>
-    <table>
-      <colgroup>
-        <col style="width: 7%;" />
-        <col style="width: 28%;" />
-        <col style="width: 11%;" />
-        <col style="width: 12%;" />
-        <col style="width: 42%;" />
-      </colgroup>
-      <thead>
-        <tr>
-          <th>項目</th>
-          <th>掃具名稱與領用說明</th>
-          <th>已領取總量</th>
-          <th>領取單位數</th>
-          <th>各班級 / 處室 / 科別領取明細</th>
-        </tr>
-      </thead>
-      <tbody>${summaryRowsHtml}</tbody>
-      <tfoot>
-        <tr>
-          <td colspan="2" style="text-align:right;">全校各用具已領取總件數：</td>
-          <td class="col-num" style="color:#047857;font-size:13px;">${stats.grandTotal} 件</td>
-          <td class="col-center">${stats.appliedClassSet.size} 單位</td>
-          <td class="col-left" style="font-weight:400;color:#475569;">未勾選「未領取」之項目不計入統計</td>
-        </tr>
-      </tfoot>
-    </table>
-  </div>
+  <h1>班級×掃具交叉表</h1>
+  <div class="sub">學務處衛生組 · 已領取數量交叉統計（列印時間：${escapeHtml(printTime)}）</div>
+  <table>
+    <thead><tr><th>班級/單位</th><th>合計</th>${headerCols}</tr></thead>
+    <tbody>${bodyRows}</tbody>
+    <tfoot><tr><td>用具總計</td><td style="text-align:right;">${stats.grandTotal}</td>${footerCols}</tr></tfoot>
+  </table>
   <script>window.onload = function() { window.print(); };<\/script>
 </body>
 </html>`);
@@ -4365,100 +4651,89 @@
         return;
       }
 
-      // 模式 B：班級 × 用具交叉表（A4 橫向寬表格式）
-      const targetClasses = state.matrixClassFilter === 'ONLY_APPLIED'
-        ? CLASSES.filter(cls => stats.appliedClassSet.has(cls))
-        : CLASSES;
+      const keyword = state.chartKeyword.trim().toLowerCase();
+      const chartItems = CLEANING_ITEMS.filter(item => {
+        const qty = stats.itemTotals[item.id] || 0;
+        if (state.chartOnlyPositive && qty <= 0) return false;
+        if (state.chartSelectedItemIds.size > 0 && !state.chartSelectedItemIds.has(item.id)) return false;
+        if (!keyword) return true;
+        return String(item.id).includes(keyword) || item.name.toLowerCase().includes(keyword);
+      });
+      const maxChartQty = Math.max(1, ...chartItems.map(i => stats.itemTotals[i.id] || 0));
 
-      const matrixHeaderCols = CLEANING_ITEMS.map(item => `
-        <th title="${escapeHtml(item.name)}">
-          <div style="font-weight:700;">#${item.id}</div>
-          <div style="font-size:8.5px;font-weight:400;line-height:1.15;margin-top:1px;">${escapeHtml(item.name)}</div>
-        </th>
-      `).join('');
+      const chartHtml = chartItems.map(item => {
+        const qty = stats.itemTotals[item.id] || 0;
+        const pct = qty > 0 ? Math.max(3, Math.round((qty / maxChartQty) * 100)) : 0;
+        return `
+          <div style="margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;">
+              <span><strong>#${item.id}</strong> ${escapeHtml(item.name)}</span>
+              <strong style="color:#047857;">${qty} 件</strong>
+            </div>
+            <div style="width:100%;height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
+              <div style="width:${pct}%;height:100%;background:#10b981;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
 
-      const matrixBodyRows = targetClasses.length > 0
-        ? targetClasses.map(cls => {
-            const itemMap = stats.classMatrix[cls] || {};
-            const modifiedMap = stats.classModifiedItems[cls] || {};
-            const rowTotal = stats.classPickedUpTotals[cls] || 0;
-            const rowTotalModified = Object.keys(modifiedMap).length > 0;
-
-            const cells = CLEANING_ITEMS.map(item => {
-              const q = itemMap[item.id] || 0;
-              const isModified = Boolean(modifiedMap[item.id]);
-              if (q > 0) {
-                return `<td class="num" style="font-weight:700;color:${isModified ? '#dc2626' : '#0f172a'};background:${isModified ? '#fff1f2' : '#f0fdf4'};">${q}</td>`;
-              }
-              if (isModified) {
-                return `<td class="num" style="font-weight:700;color:#dc2626;background:#fff1f2;">0</td>`;
-              }
-              return `<td class="num" style="color:#cbd5e1;">-</td>`;
-            }).join('');
-
-            return `
-              <tr>
-                <td class="unit-col">${escapeHtml(cls)}</td>
-                <td class="num" style="font-weight:700;color:${rowTotal > 0 ? (rowTotalModified ? '#dc2626' : '#047857') : '#94a3b8'};">${rowTotal}</td>
-                ${cells}
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="${CLEANING_ITEMS.length + 2}" style="text-align:center;padding:18px;color:#64748b;">目前尚無符合篩選條件的班級/單位紀錄</td></tr>`;
-
-      const matrixFooterCols = CLEANING_ITEMS.map(item => {
-        const colTotal = stats.itemTotals[item.id] || 0;
-        return `<td class="num" style="color:${colTotal > 0 ? '#065f46' : '#94a3b8'};">${colTotal}</td>`;
+      const summaryRowsHtml = CLEANING_ITEMS.map(item => {
+        const total = stats.itemTotals[item.id] || 0;
+        const breakdown = Object.entries(stats.itemClassBreakdown[item.id] || {})
+          .sort((a, b) => b[1] - a[1])
+          .map(([cls, q]) => `${cls}×${q}`)
+          .join('、') || '—';
+        return `
+          <tr>
+            <td style="text-align:center;">${item.id}</td>
+            <td><strong>${escapeHtml(item.name)}</strong>${item.note ? ` <span style="color:#dc2626;font-size:11px;">${escapeHtml(item.note)}</span>` : ''}</td>
+            <td style="text-align:right;font-weight:700;color:${total > 0 ? '#047857' : '#94a3b8'};">${total}</td>
+            <td>${escapeHtml(breakdown)}</td>
+          </tr>
+        `;
       }).join('');
 
       printWin.document.write(`<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <title>掃具數量統計總表（班級×用具交叉表）</title>
+  <title>掃地用具數量統計總表與長條圖報表</title>
   <style>
-    @page { size: A4 landscape; margin: 8mm 8mm; }
+    @page { size: A4 portrait; margin: 13mm 11mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; color: #0f172a; margin: 12px; line-height: 1.3; }
-    .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; }
-    .header h1 { margin: 0; font-size: 17px; letter-spacing: 0.5px; }
-    .header .meta { font-size: 11px; color: #475569; text-align: right; }
-    table { width: 100%; border-collapse: collapse; font-size: 9.5px; table-layout: fixed; }
-    th, td { border: 1px solid #94a3b8; padding: 3px 2px; word-break: break-word; overflow-wrap: break-word; vertical-align: middle; }
-    th { background: #e2e8f0; text-align: center; color: #0f172a; }
-    .unit-col { width: 54px; font-weight: 700; text-align: left; padding-left: 5px; background: #f8fafc; white-space: nowrap; }
-    .sum-col { width: 34px; }
-    .num { text-align: center; font-variant-numeric: tabular-nums; }
-    tfoot td { background: #d1fae5; font-weight: 700; border-top: 2px solid #059669; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: #0f172a; margin: 16px; line-height: 1.4; }
+    h1 { text-align: center; font-size: 19px; margin: 0 0 4px; }
+    .sub { text-align: center; font-size: 11.5px; color: #475569; margin-bottom: 14px; }
+    h2 { font-size: 14px; border-left: 4px solid #059669; padding-left: 8px; margin: 14px 0 8px; }
+    .chart-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; background: #f8fafc; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { border: 1px solid #94a3b8; padding: 6px 8px; vertical-align: middle; }
+    th { background: #e2e8f0; }
+    tfoot td { background: #ecfdf5; font-weight: 700; border-top: 2px solid #059669; }
     @media print { body { margin: 0; } }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div>
-      <h1>掃具數量統計總表（班級 × 掃具交叉表）</h1>
-      <div style="font-size:11px;color:#475569;margin-top:2px;">統計基準：僅納入已勾選「已領取」之核定數量（紅字代表衛生組曾修正核定數量）</div>
-    </div>
-    <div class="meta">
-      <div>顯示單位：${targetClasses.length} 單位（${state.matrixClassFilter === 'ONLY_APPLIED' ? '僅已領取單位' : '全部單位'}）｜全校總件數：<strong>${stats.grandTotal} 件</strong></div>
-      <div>列印時間：${escapeHtml(printTime)}</div>
-    </div>
-  </div>
-
+  <h1>掃地用具數量統計總表</h1>
+  <div class="sub">學務處衛生組 · 累計申請 ${state.applications.length} 筆 · 已申請 ${stats.appliedClassSet.size} 單位 · 全校已領取總計 ${stats.grandTotal} 件（列印時間：${escapeHtml(printTime)}）</div>
+  <h2>一、各項目數量長條圖報表</h2>
+  <div class="chart-box">${chartHtml || '<div style="text-align:center;color:#94a3b8;">無符合篩選條件項目</div>'}</div>
+  <h2>二、掃地用具品項總量與各班級請領明細表</h2>
   <table>
     <thead>
       <tr>
-        <th class="unit-col">班級/單位</th>
-        <th class="sum-col">合計</th>
-        ${matrixHeaderCols}
+        <th style="width:7%;">項目</th>
+        <th style="width:33%;">掃具名稱與領用說明</th>
+        <th style="width:12%;">已領取總量</th>
+        <th style="width:48%;">各班級 / 處室請領明細</th>
       </tr>
     </thead>
-    <tbody>${matrixBodyRows}</tbody>
+    <tbody>${summaryRowsHtml}</tbody>
     <tfoot>
       <tr>
-        <td class="unit-col" style="background:#a7f3d0;">用具總計</td>
-        <td class="num" style="color:#065f46;">${stats.grandTotal}</td>
-        ${matrixFooterCols}
+        <td colspan="2" style="text-align:right;">全校各用具已領取總件數：</td>
+        <td style="text-align:right;color:#047857;">${stats.grandTotal} 件</td>
+        <td>共 ${stats.appliedClassSet.size} 個單位</td>
       </tr>
     </tfoot>
   </table>
@@ -5198,31 +5473,41 @@
         if (e.target === e.currentTarget) closePopupTextEditorModal();
       });
 
-      document.getElementById('nestApplyDateQuery')?.addEventListener('change', (e) => {
-        state.nestApplyDateFilter = e.target.value;
+      document.getElementById('nestApplyDateStartQuery')?.addEventListener('change', (e) => {
+        state.nestApplyDateStart = e.target.value;
+        renderHygieneDateQueries();
+      });
+
+      document.getElementById('nestApplyDateEndQuery')?.addEventListener('change', (e) => {
+        state.nestApplyDateEnd = e.target.value;
         renderHygieneDateQueries();
       });
 
       document.getElementById('clearNestApplyDateBtn')?.addEventListener('click', () => {
-        state.nestApplyDateFilter = '';
+        state.nestApplyDateStart = '';
+        state.nestApplyDateEnd = '';
         renderHygieneDateQueries();
       });
 
       document.getElementById('resetNestDateQueryBtn')?.addEventListener('click', () => {
-        state.nestApplyDateFilter = '';
+        state.nestApplyDateStart = '';
+        state.nestApplyDateEnd = '';
         renderHygieneDateQueries();
-        showToast('已清除申請日期查詢條件。', 'success');
+        showToast('已清除申請日期區間查詢條件。', 'success');
       });
 
+      document.getElementById('printNestDateRangeBtn')?.addEventListener('click', printDateRangeReport);
+
       document.getElementById('syncPickupDateApprovedBtn')?.addEventListener('click', () => {
-        const targets = state.applications.filter(app => !getApplicationExpiryInfo(app).isExpired);
+        const targets = getFilteredApplicationsByDateRange().filter(app => !getApplicationExpiryInfo(app).isExpired);
         targets.forEach(app => ensureApplicationApprovedSync(app, true));
         refreshAllViews();
-        showToast(`已將 ${targets.length} 筆有效請領紀錄全數依申請數量核定（已逾 7 日作廢紀錄維持鎖死）！`, 'success');
+        showToast(`已將目前區間內 ${targets.length} 筆有效請領紀錄全數依申請數量核定！`, 'success');
       });
 
       document.getElementById('printAllPickupApprovalBtn')?.addEventListener('click', () => {
-        printApplicationApprovalForm();
+        const rangeIds = getFilteredApplicationsByDateRange().map(app => app.id);
+        printApplicationApprovalForm(rangeIds);
       });
 
       document.getElementById('nestPickupApprovalList')?.addEventListener('click', (e) => {
