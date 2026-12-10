@@ -305,55 +305,64 @@
     <section id="tab-hygiene-nest" class="tab-panel hidden space-y-6">
       <!-- 衛生組ㄉ窩子分頁導覽 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 no-print">
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-nest-subtab="nest-home"
+              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-emerald-700 shadow-sm transition"
+            >
+              🏡 單位請領狀況總覽
+            </button>
+            <button
+              type="button"
+              data-nest-subtab="summary"
+              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
+            >
+              📊 掃具數量統計總表
+            </button>
+            <button
+              type="button"
+              data-nest-subtab="records"
+              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
+            >
+              📋 申請紀錄明細
+            </button>
+            <button
+              type="button"
+              data-nest-subtab="items-manager"
+              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
+            >
+              🛠️ 掃具項目管理
+            </button>
+            <button
+              type="button"
+              data-nest-subtab="passcode-settings"
+              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
+            >
+              🔐 通關密語設定
+            </button>
+            <button
+              type="button"
+              data-nest-subtab="bulletin"
+              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
+            >
+              📢 公佈欄
+            </button>
+            <button
+              type="button"
+              data-nest-subtab="realtime-sync"
+              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
+            >
+              🔥 同步即時資料跨裝置同步設定
+            </button>
+          </div>
           <button
             type="button"
-            data-nest-subtab="nest-home"
-            class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-emerald-700 shadow-sm transition"
+            id="lockHygieneNestBtn"
+            class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition inline-flex items-center gap-1 shrink-0"
           >
-            🏡 單位請領狀況總覽
-          </button>
-          <button
-            type="button"
-            data-nest-subtab="summary"
-            class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-          >
-            📊 掃具數量統計總表
-          </button>
-          <button
-            type="button"
-            data-nest-subtab="records"
-            class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-          >
-            📋 申請紀錄明細
-          </button>
-          <button
-            type="button"
-            data-nest-subtab="items-manager"
-            class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-          >
-            🛠️ 掃具項目管理
-          </button>
-          <button
-            type="button"
-            data-nest-subtab="passcode-settings"
-            class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-          >
-            🔐 通關密語設定
-          </button>
-          <button
-            type="button"
-            data-nest-subtab="bulletin"
-            class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-          >
-            📢 公佈欄
-          </button>
-          <button
-            type="button"
-            data-nest-subtab="realtime-sync"
-            class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-          >
-            🔥 同步即時資料跨裝置同步設定
+            <span>🔒 鎖定離開</span>
           </button>
         </div>
       </div>
@@ -592,102 +601,88 @@
               <span id="passcodeChangedCountBadge" class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
                 已變更 0 / 52 單位
               </span>
+              <select id="passcodeGradeFilter" aria-label="篩選年級或處室" class="rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="ALL">全部年級 / 處室</option>
+                <option value="GRADE_1">一年級</option>
+                <option value="GRADE_2">二年級</option>
+                <option value="GRADE_3">三年級</option>
+                <option value="OFFICE">處室 / 科別</option>
+              </select>
               <select id="passcodeFeedbackFilter" class="rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <option value="CHANGED">僅看已變更密碼單位</option>
                 <option value="ALL">顯示全部 52 單位</option>
                 <option value="DEFAULT">僅看仍為預設 0000</option>
               </select>
+              <button
+                type="button"
+                id="resetAllClassesPasscodeBtn"
+                class="px-3.5 py-1.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold shadow-2xs transition inline-flex items-center gap-1"
+              >
+                <span>🔄 重設全部班級為 0000</span>
+              </button>
             </div>
           </div>
 
-          <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 sm:p-5">
-            <div id="hygienePasscodeFeedbackList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto pr-1">
-              <!-- 由 JS 動態渲染各單位通關密碼回饋卡片 -->
+          <!-- 衛生組ㄉ窩進入密碼設定卡片 -->
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs sm:text-sm font-bold text-emerald-900">🏠 衛生組ㄉ窩進入密碼設定</span>
+                <span id="hygieneNestPasscodeBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">預設密碼</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                設定點擊頂部導覽列「🏠 衛生組ㄉ窩」時需驗證的管理密碼（預設為 <code class="px-1.5 py-0.5 rounded bg-white border border-emerald-200 font-mono text-emerald-800">nssivs305</code>），變更後立即同步跨裝置。
+              </p>
             </div>
+            <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+              <div class="relative flex items-center">
+                <input
+                  type="password"
+                  id="hygieneNestPasscodeEditInput"
+                  maxlength="30"
+                  placeholder="輸入衛生組ㄉ窩密碼"
+                  class="w-44 sm:w-48 rounded-xl border border-emerald-300 bg-white pl-3 pr-12 py-1.5 font-mono text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+                <button
+                  type="button"
+                  id="toggleNestEditPassVisibilityBtn"
+                  class="absolute right-2 px-1.5 py-0.5 rounded text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100"
+                >
+                  顯示
+                </button>
+              </div>
+              <button
+                type="button"
+                id="saveHygieneNestPasscodeBtn"
+                class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition"
+              >
+                儲存密碼
+              </button>
+              <button
+                type="button"
+                id="resetHygieneNestPasscodeBtn"
+                class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition"
+              >
+                還原預設
+              </button>
+            </div>
+          </div>
+
+          <div id="hygienePasscodeFeedbackList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 rounded-2xl border border-amber-200 bg-amber-50/30 p-4">
+            <!-- 由 JS 動態渲染各單位通關密碼狀態 -->
           </div>
         </div>
       </div>
 
-      <!-- 獨立模組子分頁：公佈欄 -->
+      <!-- 獨立模組子分頁：公佈欄管理 -->
       <div id="nest-subpanel-bulletin" class="nest-subpanel hidden space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 gap-2">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h3 class="text-base sm:text-lg font-bold text-slate-900">📢 公佈欄</h3>
-              <p class="text-xs sm:text-sm text-slate-500">發佈請領時段、領用規範或最新通知，發佈後將即時同步更新至「填寫申請單」公佈欄</p>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">📢 衛生組公佈欄與彈跳視窗設定</h3>
+              <p class="text-xs sm:text-sm text-slate-500">編輯公告內容並發佈，將即時同步顯示於「填寫申請單」頂部公佈欄</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 no-print">
-              <button
-                type="button"
-                id="openPopupTextEditorBtn"
-                class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs sm:text-sm font-semibold text-emerald-800 transition flex items-center gap-1.5"
-              >
-                <span>💬 編輯送出申請彈跳對話框文字</span>
-              </button>
-              <span id="bulletinPublishedTime" class="text-xs text-slate-500">預設公告</span>
-            </div>
-          </div>
-
-          <!-- 目前公佈欄內容預覽 -->
-          <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-emerald-800">目前公開顯示之最新公告內容</span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">同步顯示於填寫申請單</span>
-            </div>
-            <div id="hygieneBulletinDisplay" class="text-sm text-slate-800 whitespace-pre-line leading-relaxed"></div>
-          </div>
-
-          <!-- 編輯與發佈公佈欄表單 -->
-          <div class="space-y-2.5 no-print">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <label for="hygieneNoticeTextarea" class="block text-xs sm:text-sm font-semibold text-slate-700">
-                編輯 / 新增公告內容
-              </label>
-              <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                <span class="text-[11px] font-semibold text-slate-600 mr-1">🎨 選取文字換色：</span>
-                <button type="button" data-bulletin-color="#e11d48" class="bulletin-color-btn px-2 py-0.5 rounded-md text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition" title="套用紅色">紅</button>
-                <button type="button" data-bulletin-color="#2563eb" class="bulletin-color-btn px-2 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition" title="套用藍色">藍</button>
-                <button type="button" data-bulletin-color="#059669" class="bulletin-color-btn px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition" title="套用綠色">綠</button>
-                <button type="button" data-bulletin-color="#d97706" class="bulletin-color-btn px-2 py-0.5 rounded-md text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition" title="套用橘色">橘</button>
-                <button type="button" data-bulletin-color="#7c3aed" class="bulletin-color-btn px-2 py-0.5 rounded-md text-xs font-bold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition" title="套用紫色">紫</button>
-                <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer transition" title="自訂顏色">
-                  <span>自訂</span>
-                  <input type="color" id="bulletinCustomColorPicker" value="#e11d48" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer" />
-                </label>
-                <button type="button" id="clearBulletinSelectionColorBtn" class="px-2 py-0.5 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 transition" title="清除選取文字的顏色標記">
-                  清除顏色
-                </button>
-              </div>
-            </div>
-            <textarea
-              id="hygieneNoticeTextarea"
-              rows="4"
-              placeholder="請輸入衛生組最新公告內容（可反白選取文字後點擊上方顏色按鈕換色）..."
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 leading-relaxed"
-            ></textarea>
-            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-              <button
-                type="button"
-                id="deleteBulletinBtn"
-                class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs sm:text-sm font-medium text-rose-600 transition"
-              >
-                刪除公告
-              </button>
-              <button
-                type="button"
-                id="resetBulletinBtn"
-                class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 transition"
-              >
-                還原預設公告
-              </button>
-              <button
-                type="button"
-                id="publishBulletinBtn"
-                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition"
-              >
-                發佈公告
-              </button>
-            </div>
+            <span id="bulletinPublishedTime" class="text-xs text-slate-500">預設公告</span>
           </div>
 
           <!-- 目前送出申請彈跳對話框文字預覽摘要 -->
@@ -715,6 +710,41 @@
                 開啟編輯視窗
               </button>
             </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <span class="text-xs font-semibold text-slate-600">反白文字套色：</span>
+            <button type="button" data-bulletin-color="#e11d48" class="bulletin-color-btn px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold">強調紅</button>
+            <button type="button" data-bulletin-color="#047857" class="bulletin-color-btn px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">衛生綠</button>
+            <button type="button" data-bulletin-color="#1d4ed8" class="bulletin-color-btn px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">重點藍</button>
+            <input type="color" id="bulletinCustomColorPicker" value="#e11d48" title="自訂文字顏色" class="w-7 h-7 rounded cursor-pointer border border-slate-300" />
+            <button type="button" id="clearBulletinSelectionColorBtn" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs text-slate-600 hover:bg-slate-50">清除選取色碼</button>
+          </div>
+
+          <textarea
+            id="hygieneNoticeTextarea"
+            rows="4"
+            placeholder="請輸入衛生組公告事項..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 leading-relaxed"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="publishBulletinBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                發佈公告並同步
+              </button>
+              <button type="button" id="resetBulletinBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700">
+                還原預設公告
+              </button>
+              <button type="button" id="deleteBulletinBtn" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs sm:text-sm font-medium text-rose-700">
+                清空公告
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 space-y-1">
+            <div class="text-xs font-bold text-emerald-800">前台顯示預覽：</div>
+            <div id="hygieneBulletinDisplay" class="text-sm text-slate-800 whitespace-pre-line leading-relaxed"></div>
           </div>
         </div>
       </div>
@@ -1376,6 +1406,65 @@
     </div>
   </div>
 
+  <!-- 進入「衛生組ㄉ窩」管理密碼驗證視窗 Modal -->
+  <div id="hygieneNestAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="hygieneNestAuthModalTitle">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-emerald-200 space-y-4">
+      <div class="flex items-start gap-3 border-b border-slate-100 pb-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 text-lg font-bold">
+          🏠
+        </div>
+        <div>
+          <h3 id="hygieneNestAuthModalTitle" class="text-lg font-bold text-slate-900">衛生組ㄉ窩 — 管理密碼驗證</h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            請輸入衛生組管理密碼以進入審核、統計與系統設定模組
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <label for="hygieneNestAuthInput" class="block text-xs font-semibold text-slate-700">
+          管理密碼 <span class="text-rose-500">*</span>
+        </label>
+        <div class="relative flex items-center">
+          <input
+            type="password"
+            id="hygieneNestAuthInput"
+            maxlength="30"
+            placeholder="請輸入衛生組ㄉ窩管理密碼"
+            class="w-full rounded-xl border border-slate-300 pl-3.5 pr-12 py-2.5 font-mono text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          />
+          <button
+            type="button"
+            id="toggleNestAuthVisibilityBtn"
+            class="absolute right-2.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition"
+          >
+            顯示
+          </button>
+        </div>
+        <p id="hygieneNestAuthError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+          密碼錯誤，請重新輸入正確的衛生組管理密碼。
+        </p>
+      </div>
+
+      <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+        <button
+          type="button"
+          id="hygieneNestAuthCancelBtn"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition"
+        >
+          取消
+        </button>
+        <button
+          type="button"
+          id="hygieneNestAuthConfirmBtn"
+          class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition"
+        >
+          驗證並進入
+        </button>
+      </div>
+    </div>
+  </div>
+
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
     掃地用具申請與統計系統 · 共收錄 52 個班級/處室/科別與 30 項清潔用具 · 支援總量彙整、班級明細與 CSV 匯出
   </footer>
@@ -1464,6 +1553,7 @@
     const DEFAULT_SUBMIT_POPUP_TITLE = '請領申請單已送出';
     const DEFAULT_SUBMIT_POPUP_MESSAGE = '請領時間為每週一、三、五的午休時段至衛生組領取';
     const DEFAULT_UNIT_PASSCODE = '0000';
+    const DEFAULT_HYGIENE_NEST_PASSCODE = 'nssivs305';
     const DEFAULT_HYGIENE_NOTICE = '1. 班級於[color=#e11d48]請領當日早上10前提出申請[/color]，將由衛生組列印請領單，並憑單依時間[color=#e11d48](每週一、三、五午休時間)[/color]內領取掃地用具。\n2. 垃圾袋(小型)一次限領 30 只。\n3. 登入密碼忘記時，請洽衛生組。';
     const DEFAULT_RTDB_CONFIG = {
       apiKey: "AIzaSyCe-FldfFi4T5i_i-yOOn7rimP2DzV-CD0",
@@ -1492,8 +1582,13 @@
       submitPopupTitle: DEFAULT_SUBMIT_POPUP_TITLE,
       submitPopupMessage: DEFAULT_SUBMIT_POPUP_MESSAGE,
       submitPopupUpdatedAt: '',
+      hygieneNestPasscode: DEFAULT_HYGIENE_NEST_PASSCODE,
+      hygieneNestPasscodeUpdatedAt: '',
+      hygieneNestPasscodeUpdatedTs: 0,
+      hygieneNestUnlocked: false,
       unitPasscodes: {}, // { [unitName]: { passcode, isDefault, updatedAt, updatedBy } }
       passcodeFeedbackFilter: 'CHANGED',
+      passcodeGradeFilter: 'ALL',
       pendingSubmissionPayload: null,
       pendingChangePasscodeUnit: '',
       nestFilterMode: 'ALL', // 'ALL' | 'APPLIED' | 'PENDING'
@@ -1650,6 +1745,9 @@
         submitPopupTitle: state.submitPopupTitle,
         submitPopupMessage: state.submitPopupMessage,
         submitPopupUpdatedAt: state.submitPopupUpdatedAt,
+        hygieneNestPasscode: state.hygieneNestPasscode || DEFAULT_HYGIENE_NEST_PASSCODE,
+        hygieneNestPasscodeUpdatedAt: state.hygieneNestPasscodeUpdatedAt || '',
+        hygieneNestPasscodeUpdatedTs: state.hygieneNestPasscodeUpdatedTs || 0,
         unitPasscodes: state.unitPasscodes,
         lastLocalMutatedAt: state.lastLocalMutatedAt || Date.now()
       };
@@ -1704,6 +1802,16 @@
         if (typeof remoteData.submitPopupMessage === 'string') {
           state.submitPopupMessage = remoteData.submitPopupMessage;
           state.submitPopupUpdatedAt = remoteData.submitPopupUpdatedAt || state.submitPopupUpdatedAt;
+        }
+
+        if (typeof remoteData.hygieneNestPasscode === 'string' && remoteData.hygieneNestPasscode.trim()) {
+          const rNestTs = Number(remoteData.hygieneNestPasscodeUpdatedTs || 0);
+          const lNestTs = Number(state.hygieneNestPasscodeUpdatedTs || 0);
+          if (rNestTs >= lNestTs) {
+            state.hygieneNestPasscode = remoteData.hygieneNestPasscode.trim();
+            state.hygieneNestPasscodeUpdatedAt = remoteData.hygieneNestPasscodeUpdatedAt || '';
+            state.hygieneNestPasscodeUpdatedTs = rNestTs;
+          }
         }
 
         if (remoteData.unitPasscodes && typeof remoteData.unitPasscodes === 'object') {
@@ -3170,46 +3278,60 @@
 
           return `
             <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5 shadow-xs">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs sm:text-sm">
                   <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold">${escapeHtml(app.className)}</span>
                   <span class="font-bold text-slate-900">${escapeHtml(app.applicant)}</span>
                   <span class="text-slate-500 text-xs">申請日期：${escapeHtml(app.applyDate)}</span>
                 </div>
-                <button type="button" data-app-id="${app.id}" class="delete-app-record-btn px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium transition">
-                  刪除紀錄
-                </button>
+                <button type="button" data-app-id="${app.id}" class="delete-app-record-btn text-xs text-rose-600 hover:underline font-medium">刪除紀錄</button>
               </div>
               <div class="flex flex-wrap gap-1.5">${itemChips}</div>
             </div>
           `;
-        }).join('') || `<div class="text-sm text-slate-400 text-center py-8">目前尚無任何申請紀錄</div>`;
+        }).join('') || `<div class="text-xs text-slate-400 text-center py-8">目前尚無申請紀錄</div>`;
       }
     }
 
-    function renderManageItemsTable() {
-      const tbody = document.getElementById('manageItemsTableBody');
-      if (!tbody) return;
-      tbody.innerHTML = CLEANING_ITEMS.map(item => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 text-center font-bold text-slate-700">#${item.id}</td>
-          <td class="py-2.5 px-3 text-center">${renderItemIcon(item.iconType)}</td>
-          <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(item.name)}</td>
-          <td class="py-2.5 px-4 text-xs ${item.outOfStock ? 'text-rose-700 font-bold' : 'text-rose-600'}">
-            ${item.outOfStock ? '無庫存' : escapeHtml(item.note || '—')}
-          </td>
-          <td class="py-2.5 px-3 text-center space-x-1.5">
-            <button type="button" data-edit-item-id="${item.id}" class="edit-managed-item-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700">編輯</button>
-            <button type="button" data-delete-item-id="${item.id}" class="delete-managed-item-btn px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-600">刪除</button>
-          </td>
-        </tr>
-      `).join('');
+    function getUnitGradeGroup(unitName) {
+      if (unitName.startsWith('一')) return 'GRADE_1';
+      if (unitName.startsWith('二')) return 'GRADE_2';
+      if (unitName.startsWith('三')) return 'GRADE_3';
+      return 'OFFICE';
+    }
+
+    function openConfirmModal({ title, message, okText = '確定執行', onConfirm }) {
+      const modal = document.getElementById('confirmModal');
+      const titleEl = document.getElementById('confirmModalTitle');
+      const msgEl = document.getElementById('confirmModalMessage');
+      const okBtn = document.getElementById('confirmModalOk');
+      const cancelBtn = document.getElementById('confirmModalCancel');
+      if (!modal || !okBtn || !cancelBtn) return;
+
+      if (titleEl) titleEl.textContent = title || '確認操作';
+      if (msgEl) msgEl.textContent = message || '';
+      okBtn.textContent = okText;
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      okBtn.onclick = () => {
+        closeModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+      cancelBtn.onclick = closeModal;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function renderHygienePasscodeFeedback() {
       const listEl = document.getElementById('hygienePasscodeFeedbackList');
       const countBadge = document.getElementById('passcodeChangedCountBadge');
       const filterMode = state.passcodeFeedbackFilter || 'CHANGED';
+      const gradeFilter = state.passcodeGradeFilter || 'ALL';
 
       const changedUnits = CLASSES.filter(u => !getUnitPasscodeInfo(u).isDefault);
       if (countBadge) {
@@ -3217,6 +3339,7 @@
       }
 
       const displayUnits = CLASSES.filter(u => {
+        if (gradeFilter !== 'ALL' && getUnitGradeGroup(u) !== gradeFilter) return false;
         const isDef = getUnitPasscodeInfo(u).isDefault;
         if (filterMode === 'CHANGED') return !isDef;
         if (filterMode === 'DEFAULT') return isDef;
@@ -3255,29 +3378,86 @@
       }).join('');
     }
 
+    function renderManagedItemsTable() {
+      const tbody = document.getElementById('manageItemsTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = CLEANING_ITEMS.map(item => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-2.5 px-3 text-center font-bold text-slate-700">#${item.id}</td>
+          <td class="py-2.5 px-3 text-center">${renderItemIcon(item.iconType)}</td>
+          <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(item.name)}</td>
+          <td class="py-2.5 px-4">
+            ${item.outOfStock ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-xs font-bold mr-1">無庫存</span>' : ''}
+            <span class="text-xs text-rose-600">${escapeHtml(item.note || '')}</span>
+          </td>
+          <td class="py-2.5 px-3 text-center space-x-1.5">
+            <button type="button" data-edit-item-id="${item.id}" class="edit-managed-item-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700">編輯</button>
+            <button type="button" data-delete-item-id="${item.id}" class="delete-managed-item-btn px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-700">刪除</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
     function renderAllViews() {
       const badge = document.getElementById('recordCountBadge');
       if (badge) badge.textContent = String(state.applications.length);
+
+      const popupPreview = document.getElementById('nestPopupMessagePreview');
+      const popupBadge = document.getElementById('popupTextUpdatedBadge');
+      if (popupPreview) popupPreview.textContent = state.submitPopupMessage || DEFAULT_SUBMIT_POPUP_MESSAGE;
+      if (popupBadge) popupBadge.textContent = state.submitPopupUpdatedAt ? `已自訂（${state.submitPopupUpdatedAt}）` : '預設文字';
+
+      const nestPassInput = document.getElementById('hygieneNestPasscodeEditInput');
+      const nestPassBadge = document.getElementById('hygieneNestPasscodeBadge');
+      const currentNestPass = state.hygieneNestPasscode || DEFAULT_HYGIENE_NEST_PASSCODE;
+      if (nestPassInput && document.activeElement !== nestPassInput) {
+        nestPassInput.value = currentNestPass;
+      }
+      if (nestPassBadge) {
+        if (currentNestPass === DEFAULT_HYGIENE_NEST_PASSCODE && !state.hygieneNestPasscodeUpdatedAt) {
+          nestPassBadge.textContent = '預設密碼（nssivs305）';
+          nestPassBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold';
+        } else {
+          nestPassBadge.textContent = state.hygieneNestPasscodeUpdatedAt
+            ? `已自訂（${state.hygieneNestPasscodeUpdatedAt}）`
+            : '已自訂密碼';
+          nestPassBadge.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold';
+        }
+      }
+
       renderBulletinViews();
       renderApplyItemsTable();
       renderHygieneDateQueries();
       renderHygieneUnitsOverview();
       renderSummaryTables();
       renderRecordsList();
-      renderManageItemsTable();
       renderHygienePasscodeFeedback();
+      renderManagedItemsTable();
       renderRealtimeSyncPanel();
-
-      const popupPreview = document.getElementById('nestPopupMessagePreview');
-      if (popupPreview) popupPreview.textContent = state.submitPopupMessage || DEFAULT_SUBMIT_POPUP_MESSAGE;
     }
 
-    /**
-     * =========================================================================
-     * 5. 分頁切換與事件綁定初始化
-     * =========================================================================
-     */
+    function openHygieneNestAuthModal() {
+      const modal = document.getElementById('hygieneNestAuthModal');
+      const input = document.getElementById('hygieneNestAuthInput');
+      const errEl = document.getElementById('hygieneNestAuthError');
+      const toggleBtn = document.getElementById('toggleNestAuthVisibilityBtn');
+      if (!modal) return;
+      if (input) {
+        input.value = '';
+        input.type = 'password';
+      }
+      if (toggleBtn) toggleBtn.textContent = '顯示';
+      if (errEl) errEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input?.focus(), 50);
+    }
+
     function switchTab(targetTab) {
+      if (targetTab === 'hygiene-nest' && !state.hygieneNestUnlocked) {
+        openHygieneNestAuthModal();
+        return;
+      }
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const isActive = btn.dataset.tab === targetTab;
         btn.className = isActive
@@ -3355,6 +3535,51 @@
       });
       document.querySelectorAll('.nest-subtab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchNestSubtab(btn.dataset.nestSubtab));
+      });
+
+      // 衛生組ㄉ窩進入密碼驗證視窗事件
+      const verifyHygieneNestPasscode = () => {
+        const input = document.getElementById('hygieneNestAuthInput');
+        const errEl = document.getElementById('hygieneNestAuthError');
+        const modal = document.getElementById('hygieneNestAuthModal');
+        const entered = (input?.value || '').trim();
+        const expected = (state.hygieneNestPasscode || DEFAULT_HYGIENE_NEST_PASSCODE).trim();
+        if (entered === expected) {
+          state.hygieneNestUnlocked = true;
+          errEl?.classList.add('hidden');
+          modal?.classList.add('hidden');
+          modal?.classList.remove('flex');
+          switchTab('hygiene-nest');
+          showToast('驗證成功，歡迎進入衛生組ㄉ窩');
+        } else {
+          errEl?.classList.remove('hidden');
+          input?.focus();
+          input?.select();
+        }
+      };
+      document.getElementById('hygieneNestAuthConfirmBtn')?.addEventListener('click', verifyHygieneNestPasscode);
+      document.getElementById('hygieneNestAuthInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          verifyHygieneNestPasscode();
+        }
+      });
+      document.getElementById('hygieneNestAuthCancelBtn')?.addEventListener('click', () => {
+        const modal = document.getElementById('hygieneNestAuthModal');
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+      });
+      document.getElementById('lockHygieneNestBtn')?.addEventListener('click', () => {
+        state.hygieneNestUnlocked = false;
+        switchTab('apply');
+        showToast('已鎖定衛生組ㄉ窩，下次進入需重新輸入管理密碼');
+      });
+      document.getElementById('toggleNestAuthVisibilityBtn')?.addEventListener('click', (e) => {
+        const inp = document.getElementById('hygieneNestAuthInput');
+        if (!inp) return;
+        const isPwd = inp.type === 'password';
+        inp.type = isPwd ? 'text' : 'password';
+        e.currentTarget.textContent = isPwd ? '隱藏' : '顯示';
       });
 
       // 班級、申請人與通關密碼驗證監聽
@@ -3663,36 +3888,96 @@
         state.expandedItemIds.clear();
         renderSummaryTables();
       });
+      document.getElementById('printAllClassesReportBtn')?.addEventListener('click', printAllClassesReport);
       document.getElementById('exportCsvBtn')?.addEventListener('click', exportSummaryCsv);
       document.getElementById('printSummaryBtn')?.addEventListener('click', printSummaryReport);
-      document.getElementById('printAllClassesReportBtn')?.addEventListener('click', printAllClassesReport);
 
-      // 申請紀錄篩選與一鍵核定
+      // 申請紀錄明細篩選與清空
       document.getElementById('recordClassFilter')?.addEventListener('change', renderRecordsList);
       document.getElementById('recordKeywordFilter')?.addEventListener('input', renderRecordsList);
-      document.getElementById('syncAllApprovedBtn')?.addEventListener('click', () => {
-        state.applications.forEach(app => {
-          app.approvedItems = { ...app.items };
-          app.updatedAt = Date.now();
-        });
-        persistStateToStorage(true);
-        renderAllViews();
-        showToast('已全數依申請數量完成核定');
-      });
       document.getElementById('resetAllDataBtn')?.addEventListener('click', () => {
-        state.applications.forEach(a => {
-          if (!state.deletedAppIds.includes(a.id)) state.deletedAppIds.push(a.id);
+        openConfirmModal({
+          title: '確認清空全部紀錄',
+          message: '確定要清空所有申請紀錄嗎？此操作會同步清除雲端資料庫上的申請紀錄，且無法復原。',
+          okText: '確定清空全部',
+          onConfirm: () => {
+            state.applications.forEach(a => {
+              if (a && a.id && !state.deletedAppIds.includes(a.id)) {
+                state.deletedAppIds.push(a.id);
+              }
+            });
+            state.applications = [];
+            persistStateToStorage(true);
+            renderAllViews();
+            showToast('已清空所有申請紀錄', 'warning');
+          }
         });
-        state.applications = [];
-        persistStateToStorage(true);
-        renderAllViews();
-        showToast('已清空全部申請紀錄', 'warning');
       });
 
-      // 通關密語篩選
+      // 通關密語篩選與一鍵重設全部班級密碼
+      document.getElementById('passcodeGradeFilter')?.addEventListener('change', (e) => {
+        state.passcodeGradeFilter = e.target.value;
+        renderHygienePasscodeFeedback();
+      });
       document.getElementById('passcodeFeedbackFilter')?.addEventListener('change', (e) => {
         state.passcodeFeedbackFilter = e.target.value;
         renderHygienePasscodeFeedback();
+      });
+      document.getElementById('resetAllClassesPasscodeBtn')?.addEventListener('click', () => {
+        const classUnits = CLASSES.filter(u => getUnitGradeGroup(u) !== 'OFFICE');
+        openConfirmModal({
+          title: '確認重設全部班級密碼',
+          message: `確定要將全部 ${classUnits.length} 個班級（一年級、二年級、三年級）的通關密碼一律重設回預設密碼「0000」嗎？重設後將立即同步更新至雲端資料庫。`,
+          okText: '確定全部重設為 0000',
+          onConfirm: () => {
+            const nowStr = new Date().toLocaleString('zh-TW');
+            const nowTs = Date.now();
+            classUnits.forEach(unit => {
+              state.unitPasscodes[unit] = {
+                passcode: DEFAULT_UNIT_PASSCODE,
+                isDefault: true,
+                updatedAt: nowStr,
+                updatedTimestamp: nowTs,
+                updatedBy: '衛生組批次重設'
+              };
+            });
+            persistStateToStorage(true);
+            renderAllViews();
+            showToast(`已將全部 ${classUnits.length} 個班級密碼重設回預設密碼 0000 並同步更新`);
+          }
+        });
+      });
+
+      // 通關密語設定模組內：衛生組ㄉ窩密碼編輯與還原
+      document.getElementById('toggleNestEditPassVisibilityBtn')?.addEventListener('click', (e) => {
+        const inp = document.getElementById('hygieneNestPasscodeEditInput');
+        if (!inp) return;
+        const isPwd = inp.type === 'password';
+        inp.type = isPwd ? 'text' : 'password';
+        e.currentTarget.textContent = isPwd ? '隱藏' : '顯示';
+      });
+      document.getElementById('saveHygieneNestPasscodeBtn')?.addEventListener('click', () => {
+        const inp = document.getElementById('hygieneNestPasscodeEditInput');
+        const newVal = (inp?.value || '').trim();
+        if (newVal.length < 4) {
+          showToast('衛生組ㄉ窩密碼長度至少需 4 個字元', 'error');
+          inp?.focus();
+          return;
+        }
+        state.hygieneNestPasscode = newVal;
+        state.hygieneNestPasscodeUpdatedAt = new Date().toLocaleString('zh-TW');
+        state.hygieneNestPasscodeUpdatedTs = Date.now();
+        persistStateToStorage(true);
+        renderAllViews();
+        showToast('已儲存新的「衛生組ㄉ窩」進入密碼並同步更新');
+      });
+      document.getElementById('resetHygieneNestPasscodeBtn')?.addEventListener('click', () => {
+        state.hygieneNestPasscode = DEFAULT_HYGIENE_NEST_PASSCODE;
+        state.hygieneNestPasscodeUpdatedAt = new Date().toLocaleString('zh-TW');
+        state.hygieneNestPasscodeUpdatedTs = Date.now();
+        persistStateToStorage(true);
+        renderAllViews();
+        showToast(`已將「衛生組ㄉ窩」密碼還原為預設值 ${DEFAULT_HYGIENE_NEST_PASSCODE}`);
       });
 
       // 公佈欄換色與發佈
