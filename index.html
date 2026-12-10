@@ -789,7 +789,16 @@
   "appId": "1:1234567890:web:abcdef"
 }'
                 class="w-full rounded-2xl border border-stone-300 bg-stone-50/70 px-4 py-3 font-mono text-xs sm:text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 leading-relaxed"
-              ></textarea>
+              >{
+  "apiKey": "AIzaSyCe-FldfFi4T5i_i-yOOn7rimP2DzV-CD0",
+  "authDomain": "ssivs-clean.firebaseapp.com",
+  "databaseURL": "https://ssivs-clean-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "ssivs-clean",
+  "storageBucket": "ssivs-clean.firebasestorage.app",
+  "messagingSenderId": "1063945906598",
+  "appId": "1:1063945906598:web:0486b0e97d453e9ca50767",
+  "measurementId": "G-9FPHKQCRX1"
+}</textarea>
             </div>
 
             <!-- 右側：資料同步節點路徑 (Path) 與連線資訊狀態卡片 -->
@@ -801,8 +810,8 @@
                 <input
                   type="text"
                   id="rtdbSyncPathInput"
-                  value="nssivs-cleaning"
-                  placeholder="例如：nssivs-cleaning"
+                  value="ssivs-clean"
+                  placeholder="例如：ssivs-clean"
                   class="w-full rounded-2xl border border-stone-300 bg-stone-50/70 px-4 py-2.5 font-mono text-xs sm:text-sm font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
                 />
                 <p class="text-xs text-stone-500 leading-relaxed">
@@ -1456,6 +1465,18 @@
     const DEFAULT_SUBMIT_POPUP_MESSAGE = '請領時間為每週一、三、五的午休時段至衛生組領取';
     const DEFAULT_UNIT_PASSCODE = '0000';
     const DEFAULT_HYGIENE_NOTICE = '1. 班級於[color=#e11d48]請領當日早上10前提出申請[/color]，將由衛生組列印請領單，並憑單依時間[color=#e11d48](每週一、三、五午休時間)[/color]內領取掃地用具。\n2. 垃圾袋(小型)一次限領 30 只。\n3. 登入密碼忘記時，請洽衛生組。';
+    const DEFAULT_RTDB_CONFIG = {
+      apiKey: "AIzaSyCe-FldfFi4T5i_i-yOOn7rimP2DzV-CD0",
+      authDomain: "ssivs-clean.firebaseapp.com",
+      databaseURL: "https://ssivs-clean-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ssivs-clean",
+      storageBucket: "ssivs-clean.firebasestorage.app",
+      messagingSenderId: "1063945906598",
+      appId: "1:1063945906598:web:0486b0e97d453e9ca50767",
+      measurementId: "G-9FPHKQCRX1"
+    };
+    const DEFAULT_RTDB_RAW_TEXT = JSON.stringify(DEFAULT_RTDB_CONFIG, null, 2);
+    const DEFAULT_RTDB_PATH = 'ssivs-clean';
     const LOCAL_PERSIST_KEY = 'nssivs_cleaning_system_full_state_v1';
 
     const state = {
@@ -1484,10 +1505,10 @@
       chartOnlyPositive: false,
       chartSelectedItemIds: new Set(),
       editingItemId: null,
-      rtdbConfig: null,
-      rtdbRawText: '',
-      rtdbPath: 'nssivs-cleaning',
-      rtdbConnected: false,
+      rtdbConfig: { ...DEFAULT_RTDB_CONFIG },
+      rtdbRawText: DEFAULT_RTDB_RAW_TEXT,
+      rtdbPath: DEFAULT_RTDB_PATH,
+      rtdbConnected: true,
       rtdbLastSyncTime: '',
       rtdbEventSource: null,
       rtdbIsApplyingRemote: false,
@@ -1530,7 +1551,7 @@
         .trim()
         .replace(/^\/+|\/+$/g, '')
         .replace(/[.#$\[\]]/g, '_');
-      return cleaned || 'nssivs-cleaning';
+      return cleaned || DEFAULT_RTDB_PATH;
     }
 
     function getRtdbEndpointUrl() {
@@ -1610,7 +1631,7 @@
           const parsedCfg = parseRtdbConfigInput(saved.rtdbRawText);
           if (parsedCfg && parsedCfg.databaseURL) {
             state.rtdbConfig = parsedCfg;
-            state.rtdbPath = normalizeRtdbPath(saved.rtdbPath || 'nssivs-cleaning');
+            state.rtdbPath = normalizeRtdbPath(saved.rtdbPath || DEFAULT_RTDB_PATH);
             state.rtdbConnected = Boolean(saved.rtdbConnected);
           }
         }
