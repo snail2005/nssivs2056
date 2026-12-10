@@ -348,6 +348,13 @@
           >
             📢 公佈欄
           </button>
+          <button
+            type="button"
+            data-nest-subtab="realtime-sync"
+            class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
+          >
+            🔥 同步即時資料跨裝置同步設定
+          </button>
         </div>
       </div>
 
@@ -683,6 +690,109 @@
               >
                 開啟編輯視窗
               </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 獨立模組子分頁：同步即時資料跨裝置同步設定 -->
+      <div id="nest-subpanel-realtime-sync" class="nest-subpanel hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <!-- 頂部標題、連線狀態徽章與三個操作按鈕 -->
+          <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 border-b border-stone-200 pb-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h3 class="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-1.5">
+                  <span>🔥</span>
+                  <span>即時資料庫跨裝置同步設定</span>
+                </h3>
+                <span id="rtdbStatusBadge" class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200">
+                  尚未連線即時資料庫
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-stone-500">
+                貼上專案設定 JSON（需包含 <code class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-700 font-mono text-xs">databaseURL</code>），即可透過 Realtime Database 進行跨裝置雙向資料即時同步與手動立即同步。
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 no-print shrink-0">
+              <button
+                type="button"
+                id="rtdbSaveEnableBtn"
+                class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5"
+              >
+                <span>✓ 儲存並啟用</span>
+              </button>
+              <button
+                type="button"
+                id="rtdbSyncNowBtn"
+                class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5"
+              >
+                <span>↻ 立即同步資料</span>
+              </button>
+              <button
+                type="button"
+                id="rtdbDisconnectBtn"
+                class="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-xs sm:text-sm font-semibold transition"
+              >
+                中斷連線
+              </button>
+            </div>
+          </div>
+
+          <!-- 左右雙欄設定區 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- 左側：設定 JSON 輸入區 -->
+            <div class="lg:col-span-8 space-y-2">
+              <label for="rtdbConfigTextarea" class="block text-xs sm:text-sm font-bold text-stone-800">
+                設定 JSON（支援直接貼上 Console 的 <code class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-700 font-mono text-xs">firebaseConfig</code> 物件或 JSON）
+              </label>
+              <textarea
+                id="rtdbConfigTextarea"
+                rows="8"
+                spellcheck="false"
+                placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-project.firebaseapp.com",
+  "databaseURL": "https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "your-project",
+  "storageBucket": "your-project.firebasestorage.app",
+  "messagingSenderId": "1234567890",
+  "appId": "1:1234567890:web:abcdef"
+}'
+                class="w-full rounded-2xl border border-stone-300 bg-stone-50/70 px-4 py-3 font-mono text-xs sm:text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 leading-relaxed"
+              ></textarea>
+            </div>
+
+            <!-- 右側：資料同步節點路徑 (Path) 與連線資訊狀態卡片 -->
+            <div class="lg:col-span-4 space-y-3">
+              <div class="space-y-1.5">
+                <label for="rtdbSyncPathInput" class="block text-xs sm:text-sm font-bold text-stone-800">
+                  資料同步節點路徑（Path）
+                </label>
+                <input
+                  type="text"
+                  id="rtdbSyncPathInput"
+                  value="nssivs-cleaning"
+                  placeholder="例如：nssivs-cleaning"
+                  class="w-full rounded-2xl border border-stone-300 bg-stone-50/70 px-4 py-2.5 font-mono text-xs sm:text-sm font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                />
+                <p class="text-xs text-stone-500 leading-relaxed">
+                  所有使用相同 <code class="px-1 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-700 font-mono text-[11px]">databaseURL</code> 與節點路徑的裝置將即時共用同一份申請與設定資料。
+                </p>
+              </div>
+
+              <div class="rounded-2xl border border-stone-200 bg-stone-50/80 p-4 space-y-1.5 text-xs">
+                <div class="text-stone-700">
+                  目前同步引擎：<strong id="rtdbEngineLabel" class="text-stone-900">尚未啟用（單機模式）</strong>
+                </div>
+                <div class="text-stone-700">
+                  最後同步時間：<strong id="rtdbLastSyncTimeLabel" class="text-stone-900">--:--:--</strong>
+                </div>
+                <div id="rtdbActiveUrlLabel" class="font-mono text-[11px] text-emerald-700 break-all pt-0.5">
+                  尚未設定 databaseURL
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1230,184 +1340,8 @@
   </div>
 
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
-    掃地用具申請與統計系統 · 共收錄 52 個班級/處室/科別與 30 項清潔用具 · <span id="cloudSyncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">⏳ 連線雲端同步中...</span>
+    掃地用具申請與統計系統 · 共收錄 52 個班級/處室/科別與 30 項清潔用具 · 支援總量彙整、班級明細與 CSV 匯出
   </footer>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const USER_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyB6kJ8zBJcAdQHMfGHC_nJikjfwXvVbMic",
-      authDomain: "nssivs-16bec.firebaseapp.com",
-      projectId: "nssivs-16bec",
-      storageBucket: "nssivs-16bec.firebasestorage.app",
-      messagingSenderId: "547760882233",
-      appId: "1:547760882233:web:91c4b3fd13cce7475403e8",
-      measurementId: "G-LFWB8PCLJ9"
-    };
-
-    const activeFirebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
-      ? JSON.parse(__firebase_config)
-      : USER_FIREBASE_CONFIG;
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'nssivs-16bec-cleaning-supplies';
-    const firebaseApp = initializeApp(activeFirebaseConfig);
-    const auth = getAuth(firebaseApp);
-    const db = getFirestore(firebaseApp);
-
-    function setSyncBadge(text, styleClass) {
-      const badge = document.getElementById('cloudSyncStatusBadge');
-      if (!badge) return;
-      badge.textContent = text;
-      badge.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold ${styleClass}`;
-    }
-
-    async function initCloudSync() {
-      try {
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        const user = auth.currentUser;
-        if (!user) return;
-
-        const appsCol = collection(db, 'artifacts', appId, 'public', 'data', 'applications');
-        const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'system_settings', 'global');
-
-        window.cloudSyncBridge = {
-          isReady: true,
-          async saveApplication(appObj) {
-            if (!auth.currentUser || !appObj || !appObj.id) return;
-            const payload = {
-              id: String(appObj.id),
-              applyDate: String(appObj.applyDate || ''),
-              pickupDate: String(appObj.pickupDate || appObj.applyDate || ''),
-              className: String(appObj.className || ''),
-              applicant: String(appObj.applicant || ''),
-              itemsJson: JSON.stringify(appObj.items || {}),
-              approvedItemsJson: JSON.stringify(appObj.approvedItems || {}),
-              pickedUpItemsJson: JSON.stringify(appObj.pickedUpItems || {}),
-              modifiedApprovedItemIds: Array.isArray(appObj.modifiedApprovedItemIds) ? appObj.modifiedApprovedItemIds : [],
-              totalQty: Number(appObj.totalQty) || 0,
-              approvedTotalQty: Number(appObj.approvedTotalQty) || 0,
-              isCompleted: Boolean(appObj.isCompleted),
-              completedAt: String(appObj.completedAt || ''),
-              createdAt: String(appObj.createdAt || ''),
-              updatedAtMs: Date.now()
-            };
-            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'applications', String(appObj.id)), payload);
-          },
-          async deleteApplication(appIdStr) {
-            if (!auth.currentUser || !appIdStr) return;
-            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'applications', String(appIdStr)));
-          },
-          async clearAllApplications(ids) {
-            if (!auth.currentUser || !Array.isArray(ids)) return;
-            for (const id of ids) {
-              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'applications', String(id)));
-            }
-          },
-          async saveGlobalSettings(settingsObj) {
-            if (!auth.currentUser || !settingsObj) return;
-            const payload = {
-              hygieneNotice: String(settingsObj.hygieneNotice ?? ''),
-              hygieneNoticeUpdatedAt: String(settingsObj.hygieneNoticeUpdatedAt ?? ''),
-              submitPopupTitle: String(settingsObj.submitPopupTitle ?? ''),
-              submitPopupMessage: String(settingsObj.submitPopupMessage ?? ''),
-              submitPopupUpdatedAt: String(settingsObj.submitPopupUpdatedAt ?? ''),
-              unitPasscodesJson: JSON.stringify(settingsObj.unitPasscodes || {}),
-              cleaningItemsJson: JSON.stringify(settingsObj.cleaningItems || []),
-              updatedAtMs: Date.now()
-            };
-            await setDoc(settingsDocRef, payload, { merge: true });
-          }
-        };
-
-        // 監聽各班級申請單即時變動
-        onSnapshot(
-          appsCol,
-          (snapshot) => {
-            const syncedApps = [];
-            snapshot.forEach((docSnap) => {
-              const d = docSnap.data();
-              if (!d) return;
-              let items = {};
-              let approvedItems = {};
-              let pickedUpItems = {};
-              try { items = d.itemsJson ? JSON.parse(d.itemsJson) : (d.items || {}); } catch (_) {}
-              try { approvedItems = d.approvedItemsJson ? JSON.parse(d.approvedItemsJson) : (d.approvedItems || {}); } catch (_) {}
-              try { pickedUpItems = d.pickedUpItemsJson ? JSON.parse(d.pickedUpItemsJson) : (d.pickedUpItems || {}); } catch (_) {}
-
-              syncedApps.push({
-                id: d.id || docSnap.id,
-                applyDate: d.applyDate || '',
-                pickupDate: d.pickupDate || d.applyDate || '',
-                className: d.className || '',
-                applicant: d.applicant || '',
-                items,
-                approvedItems,
-                pickedUpItems,
-                modifiedApprovedItemIds: Array.isArray(d.modifiedApprovedItemIds) ? d.modifiedApprovedItemIds : [],
-                totalQty: Number(d.totalQty) || 0,
-                approvedTotalQty: Number(d.approvedTotalQty) || 0,
-                isCompleted: Boolean(d.isCompleted),
-                completedAt: d.completedAt || '',
-                createdAt: d.createdAt || '',
-                updatedAtMs: Number(d.updatedAtMs) || 0
-              });
-            });
-
-            syncedApps.sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
-            if (typeof window.applySyncedApplications === 'function') {
-              window.applySyncedApplications(syncedApps);
-            }
-            setSyncBadge('☁️ 跨平台雲端即時同步中', 'bg-emerald-100 text-emerald-800');
-          },
-          (err) => {
-            console.error('Applications sync error:', err);
-            setSyncBadge('⚠️ 雲端同步連線異常', 'bg-rose-100 text-rose-700');
-          }
-        );
-
-        // 監聽公佈欄、彈跳對話框文字、通關密碼與掃具項目即時變動
-        onSnapshot(
-          settingsDocRef,
-          (docSnap) => {
-            if (!docSnap.exists()) return;
-            const d = docSnap.data();
-            if (!d) return;
-            let unitPasscodes = null;
-            let cleaningItems = null;
-            try { if (d.unitPasscodesJson) unitPasscodes = JSON.parse(d.unitPasscodesJson); } catch (_) {}
-            try { if (d.cleaningItemsJson) cleaningItems = JSON.parse(d.cleaningItemsJson); } catch (_) {}
-
-            if (typeof window.applySyncedSettings === 'function') {
-              window.applySyncedSettings({
-                hygieneNotice: d.hygieneNotice,
-                hygieneNoticeUpdatedAt: d.hygieneNoticeUpdatedAt,
-                submitPopupTitle: d.submitPopupTitle,
-                submitPopupMessage: d.submitPopupMessage,
-                submitPopupUpdatedAt: d.submitPopupUpdatedAt,
-                unitPasscodes,
-                cleaningItems
-              });
-            }
-          },
-          (err) => {
-            console.error('Settings sync error:', err);
-          }
-        );
-      } catch (err) {
-        console.error('Cloud sync init failed:', err);
-        setSyncBadge('⚠️ 離線模式（雲端未連線）', 'bg-rose-100 text-rose-700');
-      }
-    }
-
-    initCloudSync();
-  </script>
 
   <script>
     /**
@@ -1518,8 +1452,286 @@
       chartKeyword: '',
       chartOnlyPositive: false,
       chartSelectedItemIds: new Set(),
-      editingItemId: null
+      editingItemId: null,
+      rtdbConfig: null,
+      rtdbRawText: '',
+      rtdbPath: 'nssivs-cleaning',
+      rtdbConnected: false,
+      rtdbLastSyncTime: '',
+      rtdbEventSource: null,
+      rtdbIsApplyingRemote: false,
+      rtdbPushTimer: null
     };
+
+    function parseRtdbConfigInput(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return null;
+
+      // 擷取大括號物件區段，支援直接貼上 const firebaseConfig = { ... }; 或純 JSON
+      const firstBrace = text.indexOf('{');
+      const lastBrace = text.lastIndexOf('}');
+      if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+        return null;
+      }
+      let objBody = text.slice(firstBrace, lastBrace + 1);
+
+      try {
+        return JSON.parse(objBody);
+      } catch (_) {
+        try {
+          // 允許未加雙引號的 JS 物件鍵名與尾隨逗號
+          const normalized = objBody
+            .replace(/\/\/[^\n]*/g, '')
+            .replace(/\/\*[\s\S]*?\*\//g, '')
+            .replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":')
+            .replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, '"$1"')
+            .replace(/,\s*([}\]])/g, '$1');
+          return JSON.parse(normalized);
+        } catch (err) {
+          return null;
+        }
+      }
+    }
+
+    function normalizeRtdbPath(rawPath) {
+      const cleaned = String(rawPath || '')
+        .trim()
+        .replace(/^\/+|\/+$/g, '')
+        .replace(/[.#$\[\]]/g, '_');
+      return cleaned || 'nssivs-cleaning';
+    }
+
+    function getRtdbEndpointUrl() {
+      if (!state.rtdbConfig || !state.rtdbConfig.databaseURL) return '';
+      const baseUrl = String(state.rtdbConfig.databaseURL).trim().replace(/\/+$/, '');
+      const safePath = normalizeRtdbPath(state.rtdbPath);
+      return `${baseUrl}/${safePath}.json`;
+    }
+
+    function buildSyncSnapshotPayload() {
+      return {
+        applications: state.applications,
+        cleaningItems: CLEANING_ITEMS,
+        hygieneNotice: state.hygieneNotice,
+        hygieneNoticeUpdatedAt: state.hygieneNoticeUpdatedAt,
+        submitPopupTitle: state.submitPopupTitle,
+        submitPopupMessage: state.submitPopupMessage,
+        submitPopupUpdatedAt: state.submitPopupUpdatedAt,
+        unitPasscodes: state.unitPasscodes,
+        updatedAt: Date.now()
+      };
+    }
+
+    function applyRemoteSyncSnapshot(remoteData) {
+      if (!remoteData || typeof remoteData !== 'object') return;
+      state.rtdbIsApplyingRemote = true;
+      try {
+        if (Array.isArray(remoteData.applications)) {
+          state.applications = remoteData.applications;
+        }
+        if (Array.isArray(remoteData.cleaningItems) && remoteData.cleaningItems.length > 0) {
+          CLEANING_ITEMS.splice(0, CLEANING_ITEMS.length, ...remoteData.cleaningItems);
+        }
+        if (typeof remoteData.hygieneNotice === 'string') {
+          state.hygieneNotice = remoteData.hygieneNotice;
+        }
+        if (typeof remoteData.hygieneNoticeUpdatedAt === 'string') {
+          state.hygieneNoticeUpdatedAt = remoteData.hygieneNoticeUpdatedAt;
+        }
+        if (typeof remoteData.submitPopupTitle === 'string') {
+          state.submitPopupTitle = remoteData.submitPopupTitle;
+        }
+        if (typeof remoteData.submitPopupMessage === 'string') {
+          state.submitPopupMessage = remoteData.submitPopupMessage;
+        }
+        if (typeof remoteData.submitPopupUpdatedAt === 'string') {
+          state.submitPopupUpdatedAt = remoteData.submitPopupUpdatedAt;
+        }
+        if (remoteData.unitPasscodes && typeof remoteData.unitPasscodes === 'object') {
+          state.unitPasscodes = remoteData.unitPasscodes;
+        }
+        state.rtdbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        renderItemsTable();
+        refreshAllViews();
+      } finally {
+        state.rtdbIsApplyingRemote = false;
+      }
+    }
+
+    function renderRealtimeSyncPanel() {
+      const badgeEl = document.getElementById('rtdbStatusBadge');
+      const engineEl = document.getElementById('rtdbEngineLabel');
+      const timeEl = document.getElementById('rtdbLastSyncTimeLabel');
+      const urlEl = document.getElementById('rtdbActiveUrlLabel');
+      const textareaEl = document.getElementById('rtdbConfigTextarea');
+      const pathEl = document.getElementById('rtdbSyncPathInput');
+
+      if (textareaEl && document.activeElement !== textareaEl && state.rtdbRawText) {
+        textareaEl.value = state.rtdbRawText;
+      }
+      if (pathEl && document.activeElement !== pathEl) {
+        pathEl.value = state.rtdbPath;
+      }
+
+      if (state.rtdbConnected && state.rtdbConfig?.databaseURL) {
+        if (badgeEl) {
+          badgeEl.textContent = '已連線即時資料庫';
+          badgeEl.className = 'inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        }
+        if (engineEl) engineEl.textContent = 'Realtime Database';
+        if (timeEl) timeEl.textContent = state.rtdbLastSyncTime || new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        if (urlEl) {
+          urlEl.textContent = String(state.rtdbConfig.databaseURL).trim();
+          urlEl.className = 'font-mono text-[11px] text-emerald-700 break-all pt-0.5';
+        }
+      } else {
+        if (badgeEl) {
+          badgeEl.textContent = '尚未連線即時資料庫';
+          badgeEl.className = 'inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200';
+        }
+        if (engineEl) engineEl.textContent = '尚未啟用（單機模式）';
+        if (timeEl) timeEl.textContent = state.rtdbLastSyncTime || '--:--:--';
+        if (urlEl) {
+          urlEl.textContent = '尚未設定 databaseURL';
+          urlEl.className = 'font-mono text-[11px] text-stone-400 break-all pt-0.5';
+        }
+      }
+    }
+
+    function stopRtdbStreamListener() {
+      if (state.rtdbEventSource) {
+        try {
+          state.rtdbEventSource.close();
+        } catch (_) {}
+        state.rtdbEventSource = null;
+      }
+    }
+
+    function startRtdbStreamListener() {
+      stopRtdbStreamListener();
+      const endpoint = getRtdbEndpointUrl();
+      if (!endpoint || !state.rtdbConnected || typeof EventSource === 'undefined') return;
+
+      try {
+        const es = new EventSource(endpoint);
+        const handleStreamEvent = (event) => {
+          if (!event || !event.data) return;
+          try {
+            const parsed = JSON.parse(event.data);
+            if (!parsed || parsed.data === null || parsed.data === undefined) return;
+            if (parsed.path === '/' && typeof parsed.data === 'object') {
+              applyRemoteSyncSnapshot(parsed.data);
+            } else {
+              // 若為子節點增量變更，重新拉取完整節點確保一致性
+              pullRtdbDataNow(true);
+            }
+          } catch (_) {}
+        };
+        es.addEventListener('put', handleStreamEvent);
+        es.addEventListener('patch', handleStreamEvent);
+        state.rtdbEventSource = es;
+      } catch (_) {}
+    }
+
+    async function pushRtdbDataNow(silent = false) {
+      const endpoint = getRtdbEndpointUrl();
+      if (!endpoint || !state.rtdbConnected) return;
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildSyncSnapshotPayload())
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state.rtdbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        renderRealtimeSyncPanel();
+        if (!silent) {
+          showToast('已將本機最新資料同步至雲端即時資料庫！', 'success');
+        }
+      } catch (err) {
+        if (!silent) {
+          showToast('即時資料庫寫入失敗，請確認 databaseURL 與資料庫讀寫規則設定。', 'error');
+        }
+      }
+    }
+
+    async function pullRtdbDataNow(silent = false) {
+      const endpoint = getRtdbEndpointUrl();
+      if (!endpoint || !state.rtdbConnected) return false;
+
+      try {
+        const res = await fetch(endpoint, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remoteData = await res.json();
+        if (remoteData && typeof remoteData === 'object' && Object.keys(remoteData).length > 0) {
+          applyRemoteSyncSnapshot(remoteData);
+        } else {
+          // 遠端節點尚無資料時，將目前本機資料初始化推送上去
+          await pushRtdbDataNow(true);
+        }
+        state.rtdbLastSyncTime = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        renderRealtimeSyncPanel();
+        if (!silent) {
+          showToast('已完成跨裝置雙向資料即時同步！', 'success');
+        }
+        return true;
+      } catch (err) {
+        if (!silent) {
+          showToast('無法連線至 Realtime Database，請檢查 databaseURL 是否正確。', 'error');
+        }
+        return false;
+      }
+    }
+
+    function scheduleRtdbAutoPush() {
+      if (!state.rtdbConnected || state.rtdbIsApplyingRemote) return;
+      if (state.rtdbPushTimer) clearTimeout(state.rtdbPushTimer);
+      state.rtdbPushTimer = setTimeout(() => {
+        pushRtdbDataNow(true);
+      }, 350);
+    }
+
+    async function saveAndEnableRtdbSync() {
+      const textareaEl = document.getElementById('rtdbConfigTextarea');
+      const pathEl = document.getElementById('rtdbSyncPathInput');
+      const rawText = textareaEl ? textareaEl.value.trim() : '';
+      const parsedConfig = parseRtdbConfigInput(rawText);
+
+      if (!parsedConfig || !parsedConfig.databaseURL) {
+        showToast('請貼上有效的設定 JSON，且內容必須包含 "databaseURL" 欄位！', 'error');
+        textareaEl?.focus();
+        return;
+      }
+
+      const cleanPath = normalizeRtdbPath(pathEl ? pathEl.value : state.rtdbPath);
+      state.rtdbRawText = rawText;
+      state.rtdbConfig = parsedConfig;
+      state.rtdbPath = cleanPath;
+      state.rtdbConnected = true;
+
+      renderRealtimeSyncPanel();
+      const ok = await pullRtdbDataNow(true);
+      if (ok) {
+        startRtdbStreamListener();
+        showToast(`已連線即時資料庫（節點：${cleanPath}），跨裝置雙向同步已啟動！`, 'success');
+      } else {
+        state.rtdbConnected = false;
+        stopRtdbStreamListener();
+        renderRealtimeSyncPanel();
+      }
+    }
+
+    function disconnectRtdbSync() {
+      stopRtdbStreamListener();
+      if (state.rtdbPushTimer) {
+        clearTimeout(state.rtdbPushTimer);
+        state.rtdbPushTimer = null;
+      }
+      state.rtdbConnected = false;
+      renderRealtimeSyncPanel();
+      showToast('已中斷即時資料庫跨裝置同步連線。', 'warning');
+    }
 
     function getUnitPasscodeInfo(unitName) {
       const existing = state.unitPasscodes[unitName];
@@ -1618,7 +1830,6 @@
         updatedAt: new Date().toLocaleString('zh-TW'),
         updatedBy: applicantName
       };
-      syncGlobalSettingsToCloud();
 
       closeChangePasscodeModal(false);
 
@@ -2067,7 +2278,6 @@
       state.submitPopupTitle = nextTitle;
       state.submitPopupMessage = nextMsg;
       state.submitPopupUpdatedAt = new Date().toLocaleString('zh-TW');
-      syncGlobalSettingsToCloud();
 
       closePopupTextEditorModal();
       renderHygieneNest(computeStatistics());
@@ -2345,7 +2555,6 @@
         app.completedAt = '';
       }
 
-      syncSingleApplicationToCloud(app);
       refreshAllViews();
       const item = CLEANING_ITEMS.find(i => i.id === Number(itemId));
       const itemName = item ? `#${item.id} ${item.name}` : `項目 #${itemId}`;
@@ -2371,7 +2580,6 @@
       app.approvedItems[itemId] = item && isOutOfStock(item) ? 0 : qty;
       markItemApprovedModified(app, Number(itemId));
       ensureApplicationApprovedSync(app, false);
-      syncSingleApplicationToCloud(app);
       refreshAllViews();
       showToast(`已更新 ${app.className} 核定數量（總計 ${app.approvedTotalQty} 件）。`, 'success');
     }
@@ -2406,7 +2614,6 @@
           markItemApprovedModified(app, entry.itemId);
         });
         ensureApplicationApprovedSync(app, false);
-        syncSingleApplicationToCloud(app);
       });
 
       refreshAllViews();
@@ -2807,7 +3014,6 @@
         return;
       }
       app.pickupDate = (rawDate || '').trim() || app.applyDate || new Date().toISOString().slice(0, 10);
-      syncSingleApplicationToCloud(app);
       refreshAllViews();
       showToast(`已更新 ${app.className} 請領日期為 ${app.pickupDate}。`, 'success');
     }
@@ -2832,7 +3038,6 @@
           app.pickedUpItems[Number(rawId)] = app.isCompleted;
         }
       });
-      syncSingleApplicationToCloud(app);
       refreshAllViews();
       showToast(
         app.isCompleted
@@ -2863,7 +3068,6 @@
             app.pickedUpItems[Number(rawId)] = app.isCompleted;
           }
         });
-        syncSingleApplicationToCloud(app);
       });
       refreshAllViews();
       showToast(
@@ -4383,7 +4587,6 @@
 
       closeItemEditorModal();
       renderItemsTable();
-      syncGlobalSettingsToCloud();
       refreshAllViews();
     }
 
@@ -4399,7 +4602,6 @@
           CLEANING_ITEMS.splice(idx, 1);
           state.expandedItemIds.delete(itemId);
           renderItemsTable();
-          syncGlobalSettingsToCloud();
           refreshAllViews();
           showToast(`已刪除掃地用具項目「${target.name}」。`, 'warning');
         }
@@ -4503,7 +4705,7 @@
                 <button
                   type="button"
                   data-delete-id="${escapeHtml(app.id)}"
-                  class="delete-record-btn px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium transition no-print"
+                  class="delete-record-btn px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition no-print"
                 >
                   刪除
                 </button>
@@ -4519,96 +4721,47 @@
 
     function exportSummaryCsv() {
       const stats = computeStatistics();
-      const headers = ['班級/單位', '合計(已領取)', ...CLEANING_ITEMS.map(i => `#${i.id} ${i.name}`)];
-      const rows = CLASSES.map(cls => {
-        const itemMap = stats.classMatrix[cls] || {};
-        const rowTotal = stats.classPickedUpTotals[cls] || 0;
+      const header = ['項目編號', '掃地用具名稱', '領用說明', '全校已領取總件數', ...CLASSES];
+
+      const rows = CLEANING_ITEMS.map(item => {
+        const total = stats.itemTotals[item.id] || 0;
+        const perClassCols = CLASSES.map(cls => (stats.classMatrix[cls]?.[item.id] || 0));
         return [
-          cls,
-          rowTotal,
-          ...CLEANING_ITEMS.map(i => itemMap[i.id] || 0)
+          item.id,
+          item.name,
+          item.note || '',
+          total,
+          ...perClassCols
         ];
       });
+
       const footerRow = [
-        '用具總計',
+        '',
+        '各班級/全校已領取總計',
+        '',
         stats.grandTotal,
-        ...CLEANING_ITEMS.map(i => stats.itemTotals[i.id] || 0)
+        ...CLASSES.map(cls => {
+          return Object.values(stats.classMatrix[cls] || {}).reduce((s, n) => s + n, 0);
+        })
       ];
 
-      const csvLines = [headers, ...rows, footerRow].map(row =>
-        row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
-      );
-      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const csvLines = [header, ...rows, footerRow]
+        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\r\n');
+
+      const blob = new Blob(['\uFEFF' + csvLines], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `掃具數量統計總表_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `掃地用具數量統計總表_${today}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('已匯出掃具數量統計總表 CSV 檔案！', 'success');
+
+      showToast('已匯出 CSV 統計總表！', 'success');
     }
-
-    function syncSingleApplicationToCloud(appObj) {
-      if (window.cloudSyncBridge && typeof window.cloudSyncBridge.saveApplication === 'function') {
-        window.cloudSyncBridge.saveApplication(appObj).catch(err => console.error('Cloud save app failed:', err));
-      }
-    }
-
-    function deleteApplicationFromCloud(appIdStr) {
-      if (window.cloudSyncBridge && typeof window.cloudSyncBridge.deleteApplication === 'function') {
-        window.cloudSyncBridge.deleteApplication(appIdStr).catch(err => console.error('Cloud delete app failed:', err));
-      }
-    }
-
-    function syncGlobalSettingsToCloud() {
-      if (window.cloudSyncBridge && typeof window.cloudSyncBridge.saveGlobalSettings === 'function') {
-        window.cloudSyncBridge.saveGlobalSettings({
-          hygieneNotice: state.hygieneNotice,
-          hygieneNoticeUpdatedAt: state.hygieneNoticeUpdatedAt,
-          submitPopupTitle: state.submitPopupTitle,
-          submitPopupMessage: state.submitPopupMessage,
-          submitPopupUpdatedAt: state.submitPopupUpdatedAt,
-          unitPasscodes: state.unitPasscodes,
-          cleaningItems: CLEANING_ITEMS
-        }).catch(err => console.error('Cloud save settings failed:', err));
-      }
-    }
-
-    window.applySyncedApplications = function(syncedApps) {
-      if (!Array.isArray(syncedApps)) return;
-      state.applications = syncedApps;
-      refreshAllViews();
-    };
-
-    window.applySyncedSettings = function(syncedSettings) {
-      if (!syncedSettings || typeof syncedSettings !== 'object') return;
-      if (typeof syncedSettings.hygieneNotice === 'string') {
-        state.hygieneNotice = syncedSettings.hygieneNotice;
-      }
-      if (typeof syncedSettings.hygieneNoticeUpdatedAt === 'string') {
-        state.hygieneNoticeUpdatedAt = syncedSettings.hygieneNoticeUpdatedAt;
-      }
-      if (typeof syncedSettings.submitPopupTitle === 'string' && syncedSettings.submitPopupTitle) {
-        state.submitPopupTitle = syncedSettings.submitPopupTitle;
-      }
-      if (typeof syncedSettings.submitPopupMessage === 'string' && syncedSettings.submitPopupMessage) {
-        state.submitPopupMessage = syncedSettings.submitPopupMessage;
-      }
-      if (typeof syncedSettings.submitPopupUpdatedAt === 'string') {
-        state.submitPopupUpdatedAt = syncedSettings.submitPopupUpdatedAt;
-      }
-      if (syncedSettings.unitPasscodes && typeof syncedSettings.unitPasscodes === 'object') {
-        state.unitPasscodes = syncedSettings.unitPasscodes;
-        updateUnitPasscodeFieldHint();
-      }
-      if (Array.isArray(syncedSettings.cleaningItems) && syncedSettings.cleaningItems.length > 0) {
-        CLEANING_ITEMS.splice(0, CLEANING_ITEMS.length, ...syncedSettings.cleaningItems);
-        renderItemsTable();
-      }
-      refreshAllViews();
-    };
 
     function refreshAllViews() {
       const stats = computeStatistics();
@@ -4616,6 +4769,8 @@
       renderRecordsList();
       renderHygieneNest(stats);
       renderManageItemsTable();
+      renderRealtimeSyncPanel();
+      scheduleRtdbAutoPush();
     }
 
     function switchTab(targetTab) {
@@ -4751,7 +4906,6 @@
           `確定要將「${unitName}」的通關密碼重設回預設值 0000 嗎？重設後該單位下次申請時將再次被要求設定新密碼。`,
           () => {
             delete state.unitPasscodes[unitName];
-            syncGlobalSettingsToCloud();
             updateUnitPasscodeFieldHint();
             renderHygienePasscodeFeedback();
             showToast(`已將「${unitName}」通關密碼重設為 0000。`, 'warning');
@@ -4884,10 +5038,7 @@
 
       document.getElementById('syncAllApprovedBtn')?.addEventListener('click', () => {
         const targets = state.applications.filter(app => !getApplicationExpiryInfo(app).isExpired);
-        targets.forEach(app => {
-          ensureApplicationApprovedSync(app, true);
-          syncSingleApplicationToCloud(app);
-        });
+        targets.forEach(app => ensureApplicationApprovedSync(app, true));
         refreshAllViews();
         showToast(`已將 ${targets.length} 筆有效申請紀錄依申請數量核定（已逾 7 日作廢紀錄維持鎖死）！`, 'success');
       });
@@ -4929,7 +5080,6 @@
           `確定要刪除「${targetApp.className}」（申請人：${targetApp.applicant}，共 ${targetApp.totalQty} 件）的申請單嗎？刪除後統計總表將自動更新。`,
           () => {
             state.applications = state.applications.filter(a => a.id !== targetId);
-            deleteApplicationFromCloud(targetId);
             refreshAllViews();
             showToast('已刪除該筆申請紀錄。', 'warning');
           }
@@ -4945,11 +5095,7 @@
           '清空全部申請紀錄',
           `確定要清空所有 ${state.applications.length} 筆申請紀錄嗎？此動作無法復原。`,
           () => {
-            const idsToDelete = state.applications.map(a => a.id);
             state.applications = [];
-            if (window.cloudSyncBridge && typeof window.cloudSyncBridge.clearAllApplications === 'function') {
-              window.cloudSyncBridge.clearAllApplications(idsToDelete).catch(err => console.error('Cloud clear failed:', err));
-            }
             refreshAllViews();
             showToast('已清空全部申請紀錄。', 'warning');
           }
@@ -4986,7 +5132,6 @@
         }
         state.hygieneNotice = content;
         state.hygieneNoticeUpdatedAt = new Date().toLocaleString('zh-TW');
-        syncGlobalSettingsToCloud();
         renderHygieneNest(computeStatistics());
         showToast('已成功發佈公告並同步更新至填寫申請單公佈欄！', 'success');
       });
@@ -4998,7 +5143,6 @@
           () => {
             state.hygieneNotice = '';
             state.hygieneNoticeUpdatedAt = new Date().toLocaleString('zh-TW');
-            syncGlobalSettingsToCloud();
             renderHygieneNest(computeStatistics());
             showToast('已刪除衛生組公告內容。', 'warning');
           }
@@ -5008,7 +5152,6 @@
       document.getElementById('resetBulletinBtn')?.addEventListener('click', () => {
         state.hygieneNotice = DEFAULT_HYGIENE_NOTICE;
         state.hygieneNoticeUpdatedAt = '';
-        syncGlobalSettingsToCloud();
         renderHygieneNest(computeStatistics());
         showToast('已還原為衛生組預設公告。', 'success');
       });
@@ -5073,10 +5216,7 @@
 
       document.getElementById('syncPickupDateApprovedBtn')?.addEventListener('click', () => {
         const targets = state.applications.filter(app => !getApplicationExpiryInfo(app).isExpired);
-        targets.forEach(app => {
-          ensureApplicationApprovedSync(app, true);
-          syncSingleApplicationToCloud(app);
-        });
+        targets.forEach(app => ensureApplicationApprovedSync(app, true));
         refreshAllViews();
         showToast(`已將 ${targets.length} 筆有效請領紀錄全數依申請數量核定（已逾 7 日作廢紀錄維持鎖死）！`, 'success');
       });
@@ -5174,6 +5314,17 @@
       document.getElementById('submitSuccessModal')?.addEventListener('click', (e) => {
         if (e.target === e.currentTarget) closeSubmitSuccessModal();
       });
+
+      document.getElementById('rtdbSaveEnableBtn')?.addEventListener('click', saveAndEnableRtdbSync);
+      document.getElementById('rtdbSyncNowBtn')?.addEventListener('click', async () => {
+        if (!state.rtdbConnected) {
+          await saveAndEnableRtdbSync();
+          return;
+        }
+        await pushRtdbDataNow(true);
+        await pullRtdbDataNow(false);
+      });
+      document.getElementById('rtdbDisconnectBtn')?.addEventListener('click', disconnectRtdbSync);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
