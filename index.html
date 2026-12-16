@@ -118,17 +118,31 @@
         <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 bg-slate-100 p-1 rounded-xl" aria-label="主要功能分頁">
           <button
             type="button"
-            data-tab="apply"
+            data-tab="home"
             class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-white text-emerald-700 shadow-sm"
           >
-            <span>📝 填寫申請單</span>
+            <span>🏠 首頁</span>
+          </button>
+          <button
+            type="button"
+            data-tab="apply"
+            class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900"
+          >
+            <span>📝 掃具申請</span>
+          </button>
+          <button
+            type="button"
+            data-tab="class-query"
+            class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900"
+          >
+            <span>🔍 班級查詢</span>
           </button>
           <button
             type="button"
             data-tab="hygiene-nest"
             class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900"
           >
-            <span>🏠 衛生組ㄉ窩</span>
+            <span>🛡️ 衛生組ㄉ窩</span>
             <span id="recordCountBadge" class="ml-0.5 px-1.5 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-800 font-semibold">0</span>
           </button>
         </nav>
@@ -143,43 +157,138 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- ========================================================= -->
-    <!-- 分頁 1：填寫申請單                                         -->
+    <!-- 分頁 0：系統首頁（三張模組卡片入口）                       -->
     <!-- ========================================================= -->
-    <section id="tab-apply" class="tab-panel space-y-6">
-      <!-- 衛生組公佈欄（同步顯示最新公告） -->
-      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 sm:p-6 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-emerald-100 pb-3 gap-2">
-          <div class="flex items-center gap-2">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">衛生組公佈欄</h2>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">最新公告</span>
+    <section id="tab-home" class="tab-panel space-y-6">
+      <div class="bg-white rounded-3xl border border-stone-200/90 shadow-xs p-6 sm:p-10 space-y-7">
+        <!-- 頂部歡迎標語區 -->
+        <div class="space-y-3 border-b border-stone-200/80 pb-6">
+          <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/90 text-emerald-800 text-xs sm:text-sm font-bold">
+            <span>✨ 國立秀水高工 · 掃地用具申請與統計系統首頁</span>
           </div>
-          <span id="applyBulletinPublishedTime" class="text-xs text-slate-500">預設公告</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
+            歡迎使用國立秀水高工 - 掃地用具申請與統計系統
+          </h2>
+          <p class="text-sm sm:text-base text-stone-600 leading-relaxed max-w-3xl">
+            歡迎來到校園掃地用具線上請領與查詢平台！請依您的身份選擇下方功能：各班級與處室可進行掃具線上請領登記，導師與同學可隨時查詢歷次申請掃具項目與領取狀況，衛生組管理人員可進行核定、報表列印與系統設定。
+          </p>
         </div>
-        <div class="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
-          <div id="applyHygieneBulletinDisplay" class="text-sm text-slate-800 whitespace-pre-line leading-relaxed"></div>
+
+        <!-- 三大模組卡片按鈕區 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          <!-- 卡片 1：掃具申請 -->
+          <button
+            type="button"
+            data-goto-tab="apply"
+            class="home-module-card group text-left rounded-3xl border border-stone-200 bg-stone-50/60 hover:bg-white hover:border-emerald-400 hover:shadow-md p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 cursor-pointer"
+          >
+            <div class="space-y-5">
+              <div class="w-12 h-12 rounded-2xl bg-[#4d7c66] text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </div>
+              <div class="space-y-2">
+                <h3 class="text-xl font-bold text-stone-900">掃具申請</h3>
+                <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">
+                  選擇申請日期與班級／處(科)室並輸入通關密碼後，即可勾選填寫 30 項掃地用具請領數量並送出申請單。
+                </p>
+              </div>
+            </div>
+            <div class="mt-8 pt-4 border-t border-stone-200/80 flex items-center justify-between text-sm font-bold text-[#3f6b56] group-hover:text-emerald-700">
+              <span>前往掃具申請</span>
+              <span class="text-base transform group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </button>
+
+          <!-- 卡片 2：班級查詢 -->
+          <button
+            type="button"
+            data-goto-tab="class-query"
+            class="home-module-card group text-left rounded-3xl border border-stone-200 bg-stone-50/60 hover:bg-white hover:border-amber-400 hover:shadow-md p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 cursor-pointer"
+          >
+            <div class="space-y-5">
+              <div class="w-12 h-12 rounded-2xl bg-[#c2851f] text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <div class="space-y-2">
+                <h3 class="text-xl font-bold text-stone-900">班級查詢</h3>
+                <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">
+                  提供導師與同學選擇班級與日期區間，即時查詢曾經申請過的掃具項目、累計數量及各日期核定與領取狀況。
+                </p>
+              </div>
+            </div>
+            <div class="mt-8 pt-4 border-t border-stone-200/80 flex items-center justify-between text-sm font-bold text-[#9a630f] group-hover:text-amber-700">
+              <span>前往班級查詢</span>
+              <span class="text-base transform group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </button>
+
+          <!-- 卡片 3：衛生組ㄉ窩 -->
+          <button
+            type="button"
+            data-goto-tab="hygiene-nest"
+            class="home-module-card group text-left rounded-3xl border border-stone-200 bg-stone-50/60 hover:bg-white hover:border-stone-500 hover:shadow-md p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 cursor-pointer"
+          >
+            <div class="space-y-5">
+              <div class="w-12 h-12 rounded-2xl bg-[#272725] text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+              <div class="space-y-2">
+                <h3 class="text-xl font-bold text-stone-900">衛生組ㄉ窩</h3>
+                <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">
+                  驗證管理密碼後，可審核班級申請單、核定發放數量、檢視交叉統計總表與 CSV 匯出、管理掃具項目與公佈欄。
+                </p>
+              </div>
+            </div>
+            <div class="mt-8 pt-4 border-t border-stone-200/80 flex items-center justify-between text-sm font-bold text-stone-800 group-hover:text-stone-950">
+              <span>前往衛生組ㄉ窩</span>
+              <span class="text-base transform group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- 首頁衛生組最新公告摘要 -->
+        <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 sm:p-5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-emerald-900">📢 衛生組最新公告</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">請領須知</span>
+            </div>
+            <span id="homeBulletinPublishedTime" class="text-xs text-slate-500">預設公告</span>
+          </div>
+          <div id="homeHygieneBulletinDisplay" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed"></div>
         </div>
       </div>
+    </section>
 
-      <form id="applicationForm" class="space-y-6" novalidate>
-        <!-- 基本資訊卡片 -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 mb-5 gap-2">
+    <!-- ========================================================= -->
+    <!-- 分頁 1：填寫申請單                                         -->
+    <!-- ========================================================= -->
+    <section id="tab-apply" class="tab-panel hidden space-y-6">
+      <form id="applicationForm" novalidate class="space-y-6">
+        <!-- 一、申請基本資料卡片 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <h2 class="text-base sm:text-lg font-bold text-slate-900">一、申請基本資料</h2>
-              <p class="text-xs sm:text-sm text-slate-500">請選擇申請日期、班級/處(科)室，並填寫申請人與通關密碼</p>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">請選擇申請日期、班級/處(科)室，並填寫申請人與通關密碼</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 no-print">
-              <button
-                type="button"
-                id="clearFormBtn"
-                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition"
-              >
-                清除已填數量
-              </button>
-            </div>
+            <button
+              type="button"
+              id="clearFormBtn"
+              class="self-start sm:self-auto px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-medium transition"
+            >
+              清除已填數量
+            </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 申請日期 -->
             <div>
               <label for="applyDate" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                 申請日期 <span class="text-rose-500">*</span>
@@ -187,28 +296,28 @@
               <input
                 type="date"
                 id="applyDate"
-                name="applyDate"
                 required
-                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               />
-              <p id="err-applyDate" class="hidden mt-1 text-xs text-rose-600">請選擇申請日期。</p>
+              <p id="err-applyDate" class="hidden text-xs text-rose-600 mt-1">請選擇申請日期</p>
             </div>
 
+            <!-- 申請班級/處(科)室 -->
             <div>
               <label for="className" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                 申請班級/處(科)室 <span class="text-rose-500">*</span>
               </label>
               <select
                 id="className"
-                name="className"
                 required
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               >
-                <option value="">請選擇申請班級/處(科)室</option>
+                <option value="">請選擇申請班級/處(科)室（共52單位）</option>
               </select>
-              <p id="err-className" class="hidden mt-1 text-xs text-rose-600">請選擇申請班級/處(科)室。</p>
+              <p id="err-className" class="hidden text-xs text-rose-600 mt-1">請選擇申請班級/處(科)室</p>
             </div>
 
+            <!-- 申請人 -->
             <div>
               <label for="applicant" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                 申請人 <span class="text-rose-500">*</span>
@@ -216,47 +325,45 @@
               <input
                 type="text"
                 id="applicant"
-                name="applicant"
                 required
                 placeholder="例如：王小明（學藝股長）或 教務處"
-                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               />
-              <p id="err-applicant" class="hidden mt-1 text-xs text-rose-600">請填寫申請人。</p>
+              <p id="err-applicant" class="hidden text-xs text-rose-600 mt-1">請填寫申請人姓名</p>
             </div>
 
+            <!-- 通關密碼 -->
             <div>
-              <div class="flex items-center justify-between mb-1.5">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
                 <label for="unitPasscode" class="block text-xs sm:text-sm font-semibold text-slate-700">
                   通關密碼 <span class="text-rose-500">*</span>
                 </label>
-                <span id="unitPasscodeStatusHint" class="text-[11px] font-medium text-emerald-700"></span>
+                <span id="unitPasscodeStatusHint" class="text-[11px] font-medium"></span>
               </div>
               <div class="relative flex items-center">
                 <input
                   type="password"
                   id="unitPasscode"
-                  name="unitPasscode"
-                  value=""
-                  maxlength="20"
                   required
+                  maxlength="20"
                   placeholder="請輸入通關密碼"
-                  class="w-full rounded-xl border border-slate-300 pl-3.5 pr-12 py-2.5 text-sm font-semibold tracking-wider text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                  class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-12 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                 />
                 <button
                   type="button"
                   id="togglePasscodeVisibilityBtn"
-                  class="absolute right-2.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition"
+                  class="absolute right-2.5 px-2 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition"
                 >
                   顯示
                 </button>
               </div>
-              <p id="err-unitPasscode" class="hidden mt-1 text-xs text-rose-600">通關密碼錯誤或未填寫。</p>
+              <p id="err-unitPasscode" class="hidden text-xs text-rose-600 mt-1">通關密碼錯誤，請重新確認</p>
             </div>
           </div>
         </div>
 
-        <!-- 30 項掃地用具請領清單 -->
-        <div id="itemsSectionCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 transition-opacity">
+        <!-- 二、掃地用具請領項目卡片 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <div class="flex flex-wrap items-center gap-2">
@@ -265,11 +372,10 @@
                   🔒 尚未輸入正確通關密碼（功能已關閉）
                 </span>
               </div>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
                 請輸入各用具請領數量；紅色標示為特殊領用規範（如：垃圾袋小型一次限領30只、中萬年桶以物換物、工作棉手套只借用）。
               </p>
             </div>
-
             <div class="flex flex-wrap items-center gap-2.5 no-print">
               <label id="onlySelectedFilterLabel" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-400 bg-slate-50 cursor-not-allowed select-none">
                 <input type="checkbox" id="onlySelectedFilter" disabled class="rounded text-emerald-600 focus:ring-emerald-500 disabled:cursor-not-allowed" />
@@ -318,6 +424,91 @@
           </div>
         </div>
       </form>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 1.5：班級查詢模組（導師與同學查詢申請項目、數量與日期狀況） -->
+    <!-- ========================================================= -->
+    <section id="tab-class-query" class="tab-panel hidden space-y-6">
+      <!-- 查詢條件卡片 -->
+      <div class="bg-white rounded-2xl border border-amber-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">🔍 班級掃具申請紀錄與日期狀況查詢</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">導師／同學查詢專區</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              請選擇「班級／處(科)室」並可搭配申請日期區間與狀態篩選，即可查詢曾經申請過的掃具項目、數量及各筆申請日期的審核領取狀況。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+            <button
+              type="button"
+              id="resetClassQueryBtn"
+              class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition"
+            >
+              清除篩選條件
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="classQueryUnitSelect" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+              查詢班級 / 處(科)室 <span class="text-rose-500">*</span>
+            </label>
+            <select
+              id="classQueryUnitSelect"
+              class="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            >
+              <option value="">請選擇要查詢的班級 / 處(科)室</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="classQueryDateStart" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+              申請起始日期（選填）
+            </label>
+            <input
+              type="date"
+              id="classQueryDateStart"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+
+          <div>
+            <label for="classQueryDateEnd" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+              申請結束日期（選填）
+            </label>
+            <input
+              type="date"
+              id="classQueryDateEnd"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+
+          <div>
+            <label for="classQueryStatusFilter" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+              日期申請狀態篩選
+            </label>
+            <select
+              id="classQueryStatusFilter"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            >
+              <option value="ALL">全部申請狀態</option>
+              <option value="PENDING">待領取（有效期間內）</option>
+              <option value="COMPLETED">已領完結案</option>
+              <option value="EXPIRED">逾 7 日作廢</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 查詢結果呈現區 -->
+      <div id="classQueryResultContainer" class="space-y-6">
+        <!-- 由 JS 動態渲染查詢結果 -->
+      </div>
     </section>
 
     <!-- ========================================================= -->
@@ -1598,6 +1789,65 @@
     </div>
   </div>
 
+  <!-- 「班級查詢」通關密碼驗證視窗 Modal -->
+  <div id="classQueryAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="classQueryAuthModalTitle">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-amber-200 space-y-4">
+      <div class="flex items-start gap-3 border-b border-slate-100 pb-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 text-lg font-bold">
+          🔐
+        </div>
+        <div>
+          <h3 id="classQueryAuthModalTitle" class="text-lg font-bold text-slate-900">班級查詢 — 通關密碼驗證</h3>
+          <p id="classQueryAuthModalSubtitle" class="text-xs text-slate-500 mt-0.5">
+            請輸入該班級／處(科)室的通關密碼（與申請掃具通關密碼相同）
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <label for="classQueryAuthInput" class="block text-xs font-semibold text-slate-700">
+          通關密碼 <span class="text-rose-500">*</span>
+        </label>
+        <div class="relative flex items-center">
+          <input
+            type="password"
+            id="classQueryAuthInput"
+            maxlength="20"
+            placeholder="請輸入班級通關密碼"
+            class="w-full rounded-xl border border-slate-300 pl-3.5 pr-12 py-2.5 font-mono text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+          />
+          <button
+            type="button"
+            id="toggleClassQueryAuthVisibilityBtn"
+            class="absolute right-2.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition"
+          >
+            顯示
+          </button>
+        </div>
+        <p id="classQueryAuthError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+          通關密碼錯誤，請輸入與申請掃具相同的通關密碼。
+        </p>
+      </div>
+
+      <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+        <button
+          type="button"
+          id="classQueryAuthCancelBtn"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition"
+        >
+          取消
+        </button>
+        <button
+          type="button"
+          id="classQueryAuthConfirmBtn"
+          class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-sm transition"
+        >
+          驗證並查詢
+        </button>
+      </div>
+    </div>
+  </div>
+
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
     國立秀水高工掃地用具申請與統計系統 · 共收錄 52 個班級/處室/科別與 30 項清潔用具 · 支援總量彙整、班級明細與 CSV 匯出
   </footer>
@@ -1727,6 +1977,12 @@
       passcodeGradeFilter: 'ALL',
       pendingSubmissionPayload: null,
       pendingChangePasscodeUnit: '',
+      classQueryUnit: '',
+      classQueryVerifiedUnit: '',
+      pendingClassQueryUnit: '',
+      classQueryDateStart: '',
+      classQueryDateEnd: '',
+      classQueryStatusFilter: 'ALL',
       nestFilterMode: 'ALL', // 'ALL' | 'APPLIED' | 'PENDING'
       selectedNestUnit: null,
       nestApplyDateStart: '',
@@ -2328,14 +2584,18 @@
       const nestPreviewHtml = renderFormattedBulletinHtml(previewSource || '目前尚無公告內容。');
       const applyDisplay = document.getElementById('applyHygieneBulletinDisplay');
       const nestDisplay = document.getElementById('hygieneBulletinDisplay');
+      const homeDisplay = document.getElementById('homeHygieneBulletinDisplay');
       const applyTime = document.getElementById('applyBulletinPublishedTime');
       const nestTime = document.getElementById('bulletinPublishedTime');
+      const homeTime = document.getElementById('homeBulletinPublishedTime');
 
       if (applyDisplay) applyDisplay.innerHTML = applyHtml;
       if (nestDisplay) nestDisplay.innerHTML = nestPreviewHtml;
+      if (homeDisplay) homeDisplay.innerHTML = applyHtml;
       const timeText = state.hygieneNoticeUpdatedAt ? `更新時間：${state.hygieneNoticeUpdatedAt}` : '預設公告';
       if (applyTime) applyTime.textContent = timeText;
       if (nestTime) nestTime.textContent = timeText;
+      if (homeTime) homeTime.textContent = timeText;
     }
 
     function updateItemsSectionLockState() {
@@ -4059,6 +4319,13 @@
           CLASSES.map(u => `<option value="${escapeHtml(u)}" ${u === prevNestUnit ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('');
       }
 
+      const classQueryUnitSelect = document.getElementById('classQueryUnitSelect');
+      if (classQueryUnitSelect) {
+        const prevQueryUnit = state.classQueryUnit || classQueryUnitSelect.value;
+        classQueryUnitSelect.innerHTML = `<option value="">請選擇要查詢的班級 / 處(科)室（共${CLASSES.length}單位）</option>` +
+          CLASSES.map(u => `<option value="${escapeHtml(u)}" ${u === prevQueryUnit ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('');
+      }
+
       const nestOverviewTitle = document.getElementById('nestUnitsOverviewTitle');
       if (nestOverviewTitle) {
         nestOverviewTitle.textContent = `各班級 / 處室 / 科別請領狀況（共 ${CLASSES.length} 單位）`;
@@ -4101,6 +4368,7 @@
 
       renderBulletinViews();
       renderApplyItemsTable();
+      renderClassQueryModule();
       renderHygieneDateQueries();
       renderHygieneUnitsOverview();
       renderSummaryTables();
@@ -4110,90 +4378,460 @@
       renderRealtimeSyncPanel();
     }
 
-    function openHygieneNestAuthModal() {
-      const modal = document.getElementById('hygieneNestAuthModal');
-      const input = document.getElementById('hygieneNestAuthInput');
-      const errEl = document.getElementById('hygieneNestAuthError');
-      const toggleBtn = document.getElementById('toggleNestAuthVisibilityBtn');
-      if (!modal) return;
+    /**
+     * =========================================================================
+     * 班級查詢模組（供導師與同學查詢曾經申請過的掃具項目、數量及日期申請狀況）
+     * =========================================================================
+     */
+    function getFilteredClassQueryRecords() {
+      const targetUnit = (state.classQueryUnit || '').trim();
+      if (!targetUnit || state.classQueryVerifiedUnit !== targetUnit) return [];
+      let start = (state.classQueryDateStart || '').trim();
+      let end = (state.classQueryDateEnd || '').trim();
+      const statusFilter = state.classQueryStatusFilter || 'ALL';
+      if (start && end && start > end) [start, end] = [end, start];
+
+      return state.applications.filter(app => {
+        if (String(app.className || '').trim() !== targetUnit) return false;
+        const d = String(app.applyDate || '').trim();
+        if (start && d < start) return false;
+        if (end && d > end) return false;
+
+        const exp = getAppExpirationInfo(app);
+        if (statusFilter === 'EXPIRED' && !exp.isExpired) return false;
+        if (statusFilter === 'COMPLETED' && (!app.isCompleted || exp.isExpired)) return false;
+        if (statusFilter === 'PENDING' && (app.isCompleted || exp.isExpired)) return false;
+        return true;
+      });
+    }
+
+    function renderClassQueryModule() {
+      const container = document.getElementById('classQueryResultContainer');
+      if (!container) return;
+
+      const targetUnit = (state.classQueryUnit || '').trim();
+      if (!targetUnit) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-amber-300 p-10 text-center space-y-2">
+            <div class="text-3xl">🔍</div>
+            <h3 class="text-base font-bold text-slate-800">請先於上方選擇「查詢班級 / 處(科)室」</h3>
+            <p class="text-xs sm:text-sm text-slate-500">選擇班級並通過通關密碼驗證後，即可檢視該班級曾經申請過的掃具項目彙整數量，以及各筆申請日期的審核與領取狀態。</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.classQueryVerifiedUnit !== targetUnit) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-amber-200 p-10 text-center space-y-3">
+            <div class="text-3xl">🔐</div>
+            <h3 class="text-base font-bold text-slate-800">【${escapeHtml(targetUnit)}】尚未完成通關密碼驗證</h3>
+            <p class="text-xs sm:text-sm text-slate-500">為保護班級申請資料，請輸入與「申請掃具」相同的通關密碼後檢視紀錄。</p>
+            <div>
+              <button
+                type="button"
+                onclick="openClassQueryAuthModal('${escapeHtml(targetUnit)}')"
+                class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition"
+              >
+                輸入【${escapeHtml(targetUnit)}】通關密碼
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const records = getFilteredClassQueryRecords();
+      if (records.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+            <div class="text-3xl">📭</div>
+            <h3 class="text-base font-bold text-slate-800">【${escapeHtml(targetUnit)}】目前無符合篩選條件的申請紀錄</h3>
+            <p class="text-xs sm:text-sm text-slate-500">可嘗試調整上方的「申請起始日期／結束日期」或「日期申請狀態篩選」條件。</p>
+          </div>
+        `;
+        return;
+      }
+
+      const itemTotals = {};
+      let validReqTotal = 0;
+      let validApprovedTotal = 0;
+      let pickedTotal = 0;
+
+      records.forEach(app => {
+        const exp = getAppExpirationInfo(app);
+        Object.entries(app.items || {}).forEach(([idStr, rawReq]) => {
+          const id = Number(idStr);
+          const reqQty = Math.max(0, Number(rawReq) || 0);
+          const approvedQty = app.approvedItems && app.approvedItems[id] !== undefined
+            ? Math.max(0, Number(app.approvedItems[id]) || 0)
+            : reqQty;
+          const isPicked = Boolean(app.pickedItems && app.pickedItems[id]);
+          const isItemExpired = exp.isExpired && !isPicked;
+
+          if (!itemTotals[id]) {
+            const info = CLEANING_ITEMS.find(i => i.id === id);
+            itemTotals[id] = {
+              id,
+              name: info ? info.name : `掃具項目 #${id}`,
+              reqSum: 0,
+              approvedSum: 0,
+              pickedSum: 0
+            };
+          }
+          if (!isItemExpired) {
+            itemTotals[id].reqSum += reqQty;
+            itemTotals[id].approvedSum += approvedQty;
+            validReqTotal += reqQty;
+            validApprovedTotal += approvedQty;
+            if (isPicked) {
+              itemTotals[id].pickedSum += approvedQty;
+              pickedTotal += approvedQty;
+            }
+          }
+        });
+      });
+
+      const summaryList = Object.values(itemTotals).sort((a, b) => a.id - b.id);
+      const summaryBadgesHtml = summaryList.map(it => {
+        const isSummaryModified = it.approvedSum !== it.reqSum;
+        return `
+        <div class="rounded-xl border border-amber-200/80 bg-amber-50/40 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-slate-800">#${it.id} ${escapeHtml(it.name)}</span>
+          <span class="shrink-0 font-semibold text-amber-900">
+            申請 ${it.reqSum} ／ 核定 <strong class="${isSummaryModified ? 'text-rose-600' : 'text-emerald-700'}">${it.approvedSum}</strong> ／ 已領 <strong>${it.pickedSum}</strong>
+          </span>
+        </div>
+      `;
+      }).join('');
+
+      const recordsHtml = records.map(app => {
+        const exp = getAppExpirationInfo(app);
+        const statusBadge = exp.isExpired
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">⚠️ 逾 7 日作廢（截止：${escapeHtml(formatRocDate(exp.deadlineStr))}）</span>`
+          : app.isCompleted
+            ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✅ 已領完結案</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">🕒 待領取（限 ${escapeHtml(formatRocDate(exp.deadlineStr))} 前）</span>`;
+
+        const itemsRows = Object.entries(app.items || {}).map(([idStr, rawReq]) => {
+          const id = Number(idStr);
+          const info = CLEANING_ITEMS.find(i => i.id === id);
+          const reqQty = Math.max(0, Number(rawReq) || 0);
+          const approvedQty = app.approvedItems && app.approvedItems[id] !== undefined
+            ? Math.max(0, Number(app.approvedItems[id]) || 0)
+            : reqQty;
+          const isPicked = Boolean(app.pickedItems && app.pickedItems[id]);
+          const isItemExpired = exp.isExpired && !isPicked;
+          const isQtyModified = approvedQty !== reqQty;
+
+          const itemStatusHtml = isItemExpired
+            ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-xs font-bold">逾7日作廢</span>`
+            : isPicked
+              ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">已領取</span>`
+              : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">待領取</span>`;
+
+          return `
+            <tr class="border-t border-slate-100 text-xs sm:text-sm ${isItemExpired ? 'bg-rose-50/40' : ''}">
+              <td class="py-2 px-3 text-center font-bold text-slate-600">#${id}</td>
+              <td class="py-2 px-3 font-semibold text-slate-900">${escapeHtml(info ? info.name : '掃具項目')}</td>
+              <td class="py-2 px-3 text-center">${reqQty}</td>
+              <td class="py-2 px-3 text-center font-bold ${isQtyModified ? 'text-rose-600' : 'text-emerald-700'}">${approvedQty}</td>
+              <td class="py-2 px-3 text-center">${itemStatusHtml}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border ${exp.isExpired ? 'border-rose-200' : 'border-slate-200'} shadow-xs p-4 sm:p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+              <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 font-bold">申請日：${escapeHtml(formatRocDate(app.applyDate))}（${escapeHtml(app.applyDate)}）</span>
+                <span class="text-slate-600">預計請領日：<strong class="text-slate-800">${escapeHtml(formatRocDate(app.pickupDate || app.applyDate))}</strong></span>
+                <span class="text-slate-500">申請人：${escapeHtml(app.applicant)}</span>
+              </div>
+              <div>${statusBadge}</div>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-700 text-xs font-semibold">
+                    <th class="py-2 px-3 w-16 text-center">編號</th>
+                    <th class="py-2 px-3">掃地用具名稱</th>
+                    <th class="py-2 px-3 w-24 text-center">申請數量</th>
+                    <th class="py-2 px-3 w-24 text-center">核定數量</th>
+                    <th class="py-2 px-3 w-28 text-center">領取狀態</th>
+                  </tr>
+                </thead>
+                <tbody>${itemsRows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-xs font-medium text-slate-500">查詢單位</p>
+            <p class="text-xl font-bold text-amber-800 mt-1">${escapeHtml(targetUnit)}</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-xs font-medium text-slate-500">符合條件申請單數</p>
+            <p class="text-xl font-bold text-slate-900 mt-1">${records.length} 筆</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-xs font-medium text-slate-500">有效申請／核定總件數</p>
+            <p class="text-xl font-bold text-emerald-700 mt-1">${validReqTotal} / ${validApprovedTotal} 件</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-xs font-medium text-slate-500">已完成點交領取件數</p>
+            <p class="text-xl font-bold text-sky-700 mt-1">${pickedTotal} 件</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-amber-200/80 shadow-xs p-5 space-y-3">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">📦 【${escapeHtml(targetUnit)}】歷次申請掃具品項與累計數量彙整</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${summaryBadgesHtml}
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">📅 各申請日期明細與領取進度（共 ${records.length} 筆）</h3>
+          ${recordsHtml}
+        </div>
+      `;
+    }
+
+    function openClassQueryAuthModal(unitName) {
+      const targetUnit = String(unitName || '').trim();
+      if (!targetUnit) return;
+      state.pendingClassQueryUnit = targetUnit;
+
+      const modal = document.getElementById('classQueryAuthModal');
+      const subtitle = document.getElementById('classQueryAuthModalSubtitle');
+      const input = document.getElementById('classQueryAuthInput');
+      const errEl = document.getElementById('classQueryAuthError');
+      const toggleBtn = document.getElementById('toggleClassQueryAuthVisibilityBtn');
+
+      if (subtitle) {
+        subtitle.textContent = `請輸入【${targetUnit}】的通關密碼（與申請掃具通關密碼相同）`;
+      }
       if (input) {
         input.value = '';
         input.type = 'password';
       }
       if (toggleBtn) toggleBtn.textContent = '顯示';
       if (errEl) errEl.classList.add('hidden');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      setTimeout(() => input?.focus(), 50);
-    }
 
-    function switchTab(targetTab) {
-      if (targetTab === 'hygiene-nest' && !state.hygieneNestUnlocked) {
-        openHygieneNestAuthModal();
-        return;
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => input?.focus(), 50);
       }
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === targetTab;
-        btn.className = isActive
-          ? 'tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-white text-emerald-700 shadow-sm'
-          : 'tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-      });
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `tab-${targetTab}`);
-      });
     }
 
-    function switchNestSubtab(targetSubtab) {
-      state.nestSubtab = targetSubtab;
-      document.querySelectorAll('.nest-subtab-btn').forEach(btn => {
-        const isActive = btn.dataset.nestSubtab === targetSubtab;
-        btn.className = isActive
-          ? 'nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600 text-white shadow-sm transition'
-          : 'nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition';
-      });
-      document.querySelectorAll('.nest-subpanel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `nest-subpanel-${targetSubtab}`);
-      });
+    function openHygieneNestAuthModal() {
+      const modal = document.getElementById('hygieneNestAuthModal');
+      const input = document.getElementById('hygieneNestAuthInput');
+      const errEl = document.getElementById('hygieneNestAuthError');
+      const toggleBtn = document.getElementById('toggleNestAuthVisibilityBtn');
+      if (input) {
+        input.value = '';
+        input.type = 'password';
+      }
+      if (toggleBtn) toggleBtn.textContent = '顯示';
+      if (errEl) errEl.classList.add('hidden');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => input?.focus(), 50);
+      }
     }
 
     function applyBulletinSelectionColor(hexColor) {
       const ta = document.getElementById('hygieneNoticeTextarea');
-      if (!ta) return;
+      if (!ta || !hexColor) return;
       const start = ta.selectionStart;
       const end = ta.selectionEnd;
       if (start === end) {
-        showToast('請先在公告編輯框內反白選取要換色的文字', 'warning');
+        showToast('請先反白選取要套色的公告文字', 'warning');
         return;
       }
-      const selectedText = ta.value.slice(start, end);
-      const cleaned = selectedText.replace(/\[color=#[0-9a-fA-F]{3,6}\]|\[\/color\]/g, '');
-      const wrapped = `[color=${hexColor}]${cleaned}[/color]`;
+      const selected = ta.value.slice(start, end);
+      const wrapped = `[color=${hexColor}]${selected}[/color]`;
       ta.value = ta.value.slice(0, start) + wrapped + ta.value.slice(end);
-      ta.focus();
-      ta.setSelectionRange(start, start + wrapped.length);
       renderBulletinViews();
     }
 
-    function initApp() {
-      // 初始化日期與班級選單
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const applyDateEl = document.getElementById('applyDate');
-      if (applyDateEl && !applyDateEl.value) applyDateEl.value = todayStr;
-
-      const classSelect = document.getElementById('className');
-      syncUnitSelectDropdowns();
-
-      loadInitialPersistedState();
-
-      const noticeTa = document.getElementById('hygieneNoticeTextarea');
-      if (noticeTa) noticeTa.value = state.hygieneNotice;
-
-      // 主分頁與子分頁事件
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-white text-emerald-700 shadow-sm'
+          : 'tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+      });
+      if (tabName === 'class-query') {
+        renderClassQueryModule();
+      }
+    }
+
+    function switchNestSubtab(subtabName) {
+      state.nestSubtab = subtabName;
+      document.querySelectorAll('.nest-subpanel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `nest-subpanel-${subtabName}`);
       });
       document.querySelectorAll('.nest-subtab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchNestSubtab(btn.dataset.nestSubtab));
+        const isActive = btn.dataset.nestSubtab === subtabName;
+        btn.className = isActive
+          ? 'nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-emerald-700 shadow-sm transition'
+          : 'nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+
+    function initApp() {
+      loadInitialPersistedState();
+
+      // 預設申請日期為今日
+      const applyDateEl = document.getElementById('applyDate');
+      if (applyDateEl && !applyDateEl.value) {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        applyDateEl.value = `${yyyy}-${mm}-${dd}`;
+      }
+
+      // 頂部主分頁切換與首頁模組卡片跳轉
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.dataset.tab;
+          if (targetTab === 'hygiene-nest' && !state.hygieneNestUnlocked) {
+            openHygieneNestAuthModal();
+            return;
+          }
+          switchTab(targetTab);
+        });
+      });
+
+      document.querySelectorAll('[data-goto-tab]').forEach(cardBtn => {
+        cardBtn.addEventListener('click', () => {
+          const targetTab = cardBtn.dataset.gotoTab;
+          if (targetTab === 'hygiene-nest' && !state.hygieneNestUnlocked) {
+            openHygieneNestAuthModal();
+            return;
+          }
+          switchTab(targetTab);
+        });
+      });
+
+      // 衛生組ㄉ窩子分頁切換
+      document.querySelectorAll('.nest-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchNestSubtab(btn.dataset.nestSubtab);
+        });
+      });
+
+      // 班級查詢模組事件監聽（選擇班級時跳出通關密碼驗證對話框）
+      document.getElementById('classQueryUnitSelect')?.addEventListener('change', (e) => {
+        const selectedUnit = (e.target.value || '').trim();
+        if (!selectedUnit) {
+          state.classQueryUnit = '';
+          state.classQueryVerifiedUnit = '';
+          state.pendingClassQueryUnit = '';
+          renderClassQueryModule();
+          return;
+        }
+        if (state.classQueryVerifiedUnit === selectedUnit) {
+          state.classQueryUnit = selectedUnit;
+          renderClassQueryModule();
+          return;
+        }
+        openClassQueryAuthModal(selectedUnit);
+      });
+
+      const verifyClassQueryPasscode = () => {
+        const targetUnit = (state.pendingClassQueryUnit || '').trim();
+        const input = document.getElementById('classQueryAuthInput');
+        const errEl = document.getElementById('classQueryAuthError');
+        const modal = document.getElementById('classQueryAuthModal');
+        const entered = (input?.value || '').trim();
+
+        if (!targetUnit) return;
+        const passInfo = getUnitPasscodeInfo(targetUnit);
+        if (entered && entered === passInfo.passcode) {
+          state.classQueryUnit = targetUnit;
+          state.classQueryVerifiedUnit = targetUnit;
+          state.pendingClassQueryUnit = '';
+          const uEl = document.getElementById('classQueryUnitSelect');
+          if (uEl) uEl.value = targetUnit;
+          errEl?.classList.add('hidden');
+          modal?.classList.add('hidden');
+          modal?.classList.remove('flex');
+          renderClassQueryModule();
+          showToast(`【${targetUnit}】通關密碼驗證成功`);
+        } else {
+          errEl?.classList.remove('hidden');
+          input?.focus();
+          input?.select();
+        }
+      };
+
+      document.getElementById('classQueryAuthConfirmBtn')?.addEventListener('click', verifyClassQueryPasscode);
+      document.getElementById('classQueryAuthInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          verifyClassQueryPasscode();
+        }
+      });
+      document.getElementById('classQueryAuthCancelBtn')?.addEventListener('click', () => {
+        const modal = document.getElementById('classQueryAuthModal');
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+        state.pendingClassQueryUnit = '';
+        const uEl = document.getElementById('classQueryUnitSelect');
+        if (uEl) uEl.value = state.classQueryVerifiedUnit || '';
+        renderClassQueryModule();
+      });
+      document.getElementById('toggleClassQueryAuthVisibilityBtn')?.addEventListener('click', (e) => {
+        const inp = document.getElementById('classQueryAuthInput');
+        if (!inp) return;
+        const isPwd = inp.type === 'password';
+        inp.type = isPwd ? 'text' : 'password';
+        e.currentTarget.textContent = isPwd ? '隱藏' : '顯示';
+      });
+
+      document.getElementById('classQueryDateStart')?.addEventListener('change', (e) => {
+        state.classQueryDateStart = e.target.value;
+        renderClassQueryModule();
+      });
+      document.getElementById('classQueryDateEnd')?.addEventListener('change', (e) => {
+        state.classQueryDateEnd = e.target.value;
+        renderClassQueryModule();
+      });
+      document.getElementById('classQueryStatusFilter')?.addEventListener('change', (e) => {
+        state.classQueryStatusFilter = e.target.value;
+        renderClassQueryModule();
+      });
+      document.getElementById('resetClassQueryBtn')?.addEventListener('click', () => {
+        state.classQueryUnit = '';
+        state.classQueryVerifiedUnit = '';
+        state.pendingClassQueryUnit = '';
+        state.classQueryDateStart = '';
+        state.classQueryDateEnd = '';
+        state.classQueryStatusFilter = 'ALL';
+        const uEl = document.getElementById('classQueryUnitSelect');
+        const sEl = document.getElementById('classQueryDateStart');
+        const eEl = document.getElementById('classQueryDateEnd');
+        const stEl = document.getElementById('classQueryStatusFilter');
+        if (uEl) uEl.value = '';
+        if (sEl) sEl.value = '';
+        if (eEl) eEl.value = '';
+        if (stEl) stEl.value = 'ALL';
+        renderClassQueryModule();
       });
 
       // 衛生組ㄉ窩進入密碼驗證視窗事件
