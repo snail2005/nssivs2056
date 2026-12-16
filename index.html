@@ -263,1229 +263,22 @@
             </div>
           </button>
         </div>
-      </div>
-    </section>
 
-    <!-- ========================================================= -->
-    <!-- 分頁 1：填寫申請單                                         -->
-    <!-- ========================================================= -->
-    <section id="tab-apply" class="tab-panel hidden space-y-6">
-      <form id="applicationForm" novalidate class="space-y-6">
-        <!-- 一、申請基本資料卡片 -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">一、申請基本資料</h2>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">請選擇申請日期、班級/處(科)室，並填寫申請人與通關密碼</p>
-            </div>
-            <button
-              type="button"
-              id="clearFormBtn"
-              class="self-start sm:self-auto px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-medium transition"
-            >
-              清除已填數量
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- 申請日期 -->
-            <div>
-              <label for="applyDate" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
-                申請日期 <span class="text-rose-500">*</span>
-              </label>
-              <input
-                type="date"
-                id="applyDate"
-                required
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-              />
-              <p id="err-applyDate" class="hidden text-xs text-rose-600 mt-1">請選擇申請日期</p>
-            </div>
-
-            <!-- 申請班級/處(科)室 -->
-            <div>
-              <label for="className" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
-                申請班級/處(科)室 <span class="text-rose-500">*</span>
-              </label>
-              <select
-                id="className"
-                required
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-              >
-                <option value="">請選擇申請班級/處(科)室（共52單位）</option>
-              </select>
-              <p id="err-className" class="hidden text-xs text-rose-600 mt-1">請選擇申請班級/處(科)室</p>
-            </div>
-
-            <!-- 申請人 -->
-            <div>
-              <label for="applicant" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
-                申請人 <span class="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                id="applicant"
-                required
-                placeholder="例如：王小明（學藝股長）或 教務處"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-              />
-              <p id="err-applicant" class="hidden text-xs text-rose-600 mt-1">請填寫申請人姓名</p>
-            </div>
-
-            <!-- 通關密碼 -->
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <label for="unitPasscode" class="block text-xs sm:text-sm font-semibold text-slate-700">
-                  通關密碼 <span class="text-rose-500">*</span>
-                </label>
-                <span id="unitPasscodeStatusHint" class="text-[11px] font-medium"></span>
-              </div>
-              <div class="relative flex items-center">
-                <input
-                  type="password"
-                  id="unitPasscode"
-                  required
-                  maxlength="20"
-                  placeholder="請輸入通關密碼"
-                  class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-12 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                />
-                <button
-                  type="button"
-                  id="togglePasscodeVisibilityBtn"
-                  class="absolute right-2.5 px-2 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition"
-                >
-                  顯示
-                </button>
-              </div>
-              <p id="err-unitPasscode" class="hidden text-xs text-rose-600 mt-1">通關密碼錯誤，請重新確認</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- 二、掃地用具請領項目卡片 -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-slate-900">二、掃地用具請領項目</h2>
-                <span id="itemsSectionLockBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">
-                  🔒 尚未輸入正確通關密碼（功能已關閉）
-                </span>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                請輸入各用具請領數量；紅色標示為特殊領用規範（如：垃圾袋小型一次限領30只、中萬年桶以物換物、工作棉手套只借用）。
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2.5 no-print">
-              <label id="onlySelectedFilterLabel" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-400 bg-slate-50 cursor-not-allowed select-none">
-                <input type="checkbox" id="onlySelectedFilter" disabled class="rounded text-emerald-600 focus:ring-emerald-500 disabled:cursor-not-allowed" />
-                <span>只看已填數量項目</span>
-              </label>
-            </div>
-          </div>
-
-          <!-- 尚未輸入正確通關密碼時顯示的鎖定提示橫幅 -->
-          <div id="itemsLockNoticeBanner" class="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 flex items-center gap-2.5 text-xs sm:text-sm text-amber-900">
-            <span class="text-base shrink-0">🔐</span>
-            <span id="itemsLockNoticeText">請先於上方「一、申請基本資料」選擇申請班級/處(科)室並輸入正確的「通關密碼」，即可開啟請領數量填寫功能。</span>
-          </div>
-
-          <div class="overflow-x-auto rounded-xl border border-slate-200">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold border-b border-slate-200">
-                  <th class="py-3 px-3 w-16 text-center">項目</th>
-                  <th class="py-3 px-3 w-20 text-center">圖示</th>
-                  <th class="py-3 px-4">掃具名稱</th>
-                  <th class="py-3 px-4">領用說明</th>
-                  <th class="py-3 px-3 w-40 text-center">請領數量</th>
-                </tr>
-              </thead>
-              <tbody id="itemsTableBody" class="divide-y divide-slate-100 text-sm">
-                <!-- 由 JS 動態渲染掃地用具項目 -->
-              </tbody>
-            </table>
-          </div>
-
-          <!-- 底部送出列 -->
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2 border-t border-slate-100">
-            <div class="text-xs sm:text-sm text-slate-600">
-              已填寫 <strong id="selectedTypesCount" class="text-emerald-700">0</strong> 項用具，合計請領
-              <strong id="selectedTotalQty" class="text-emerald-700">0</strong> 件
-            </div>
-            <button
-              type="submit"
-              id="submitApplicationBtn"
-              disabled
-              class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm transition"
-            >
-              送出請領申請單
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- 分頁 1.5：班級查詢模組（導師與同學查詢申請項目、數量與日期狀況） -->
-    <!-- ========================================================= -->
-    <section id="tab-class-query" class="tab-panel hidden space-y-6">
-      <!-- 查詢條件卡片 -->
-      <div class="bg-white rounded-2xl border border-amber-200/90 shadow-sm p-5 sm:p-6 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 gap-3">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">🔍 班級掃具申請紀錄與日期狀況查詢</h2>
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">導師／同學查詢專區</span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-              請選擇「班級／處(科)室」並可搭配申請日期區間與狀態篩選，即可查詢曾經申請過的掃具項目、數量及各筆申請日期的審核領取狀況。
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
-            <button
-              type="button"
-              id="resetClassQueryBtn"
-              class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition"
-            >
-              清除篩選條件
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <label for="classQueryUnitSelect" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
-              查詢班級 / 處(科)室 <span class="text-rose-500">*</span>
-            </label>
-            <select
-              id="classQueryUnitSelect"
-              class="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            >
-              <option value="">請選擇要查詢的班級 / 處(科)室</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="classQueryDateStart" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
-              申請起始日期（選填）
-            </label>
-            <input
-              type="date"
-              id="classQueryDateStart"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            />
-          </div>
-
-          <div>
-            <label for="classQueryDateEnd" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
-              申請結束日期（選填）
-            </label>
-            <input
-              type="date"
-              id="classQueryDateEnd"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            />
-          </div>
-
-          <div>
-            <label for="classQueryStatusFilter" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
-              日期申請狀態篩選
-            </label>
-            <select
-              id="classQueryStatusFilter"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            >
-              <option value="ALL">全部申請狀態</option>
-              <option value="PENDING">待領取（有效期間內）</option>
-              <option value="COMPLETED">已領完結案</option>
-              <option value="EXPIRED">逾 7 日作廢</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- 查詢結果呈現區 -->
-      <div id="classQueryResultContainer" class="space-y-6">
-        <!-- 由 JS 動態渲染查詢結果 -->
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- 分頁 2：衛生組ㄉ窩                                         -->
-    <!-- ========================================================= -->
-    <section id="tab-hygiene-nest" class="tab-panel hidden space-y-6">
-      <!-- 衛生組ㄉ窩子分頁導覽 -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 no-print">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              data-nest-subtab="nest-home"
-              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-emerald-700 shadow-sm transition"
-            >
-              🏡 單位請領狀況總覽
-            </button>
-            <button
-              type="button"
-              data-nest-subtab="summary"
-              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-            >
-              📊 掃具數量統計總表
-            </button>
-            <button
-              type="button"
-              data-nest-subtab="records"
-              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-            >
-              📋 申請紀錄明細
-            </button>
-            <button
-              type="button"
-              data-nest-subtab="items-manager"
-              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-            >
-              🛠️ 掃具項目管理
-            </button>
-            <button
-              type="button"
-              data-nest-subtab="passcode-settings"
-              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-            >
-              🔐 通關密語設定
-            </button>
-            <button
-              type="button"
-              data-nest-subtab="bulletin"
-              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-            >
-              📢 公佈欄
-            </button>
-            <button
-              type="button"
-              data-nest-subtab="realtime-sync"
-              class="nest-subtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-            >
-              🔥 同步即時資料跨裝置同步設定
-            </button>
-          </div>
-          <button
-            type="button"
-            id="lockHygieneNestBtn"
-            class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition inline-flex items-center gap-1 shrink-0"
-          >
-            <span>🔒 鎖定離開</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 子分頁 1：各班級/處室/科別請領狀況總覽 -->
-      <div id="nest-subpanel-nest-home" class="nest-subpanel space-y-6">
-        <!-- 申請日期區間查詢區塊 -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 no-print">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-3 gap-2">
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-slate-900">📅 申請日期區間查詢</h3>
-              <p class="text-xs sm:text-sm text-slate-500">可設定「起始日期」至「結束日期」查詢區間內申請紀錄、列印區間報表，並於下方調整各班級掃具「核定數量」</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-              <button
-                type="button"
-                id="printNestDateRangeBtn"
-                class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1"
-              >
-                <span>🖨️ 列印區間申請報表</span>
-              </button>
-              <button
-                type="button"
-                id="resetNestDateQueryBtn"
-                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-700 transition"
-              >
-                清除日期區間條件
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 gap-4">
-            <!-- 申請日期區間與班級查詢 -->
-            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs sm:text-sm font-bold text-slate-800">
-                  申請日期區間（起訖日期）與申請班級/處(科)室篩選
-                </span>
-                <span id="nestApplyDateCountBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
-                  全部紀錄
-                </span>
-              </div>
-              <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-2">
-                <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                  <div class="flex-1 flex items-center gap-2">
-                    <label for="nestApplyDateStartQuery" class="text-xs font-semibold text-slate-600 shrink-0">自</label>
-                    <input
-                      type="date"
-                      id="nestApplyDateStartQuery"
-                      aria-label="申請起始日期"
-                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                  <div class="flex-1 flex items-center gap-2">
-                    <label for="nestApplyDateEndQuery" class="text-xs font-semibold text-slate-600 shrink-0">至</label>
-                    <input
-                      type="date"
-                      id="nestApplyDateEndQuery"
-                      aria-label="申請結束日期"
-                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                  <div class="flex-1 flex items-center gap-2">
-                    <label for="nestApplyUnitSelect" class="text-xs font-semibold text-slate-600 shrink-0">申請班級/處(科)室</label>
-                    <select
-                      id="nestApplyUnitSelect"
-                      aria-label="申請班級/處(科)室"
-                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    >
-                      <option value="">全部班級/處(科)室</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    id="printClassApplicationFormBtn"
-                    class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1"
-                  >
-                    <span>🖨️ 班級申請單</span>
-                  </button>
-                  <button
-                    type="button"
-                    id="clearNestApplyDateBtn"
-                    class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-medium text-slate-600"
-                  >
-                    全部條件清除
-                  </button>
-                </div>
-              </div>
-              <div id="nestApplyDateResults" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-                <!-- 由 JS 動態渲染申請日期區間查詢結果 -->
-              </div>
-            </div>
-          </div>
-
-          <!-- 班級申請掃具項目核定數量設定區 -->
-          <div id="nestPickupApprovalSection" class="rounded-2xl border border-emerald-200 bg-white p-4 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2.5">
-              <div>
-                <h4 id="nestPickupSectionTitle" class="text-sm font-bold text-slate-900">
-                  班級掃具核定數量明細
-                </h4>
-                <p id="nestPickupSectionSubtitle" class="text-xs text-slate-500">
-                  可直接指定各班級請領日期、勾選領取狀態並修正各掃具項目的「核定數量」，變更會即時同步至統計與報表
-                </p>
-                <p class="mt-1 inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
-                  <span>⚠️ 超過提出申請日的7日(含週六、週日)後，該班級視為作廢。</span>
-                </p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                <button
-                  type="button"
-                  id="printAllPickupApprovalBtn"
-                  class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition"
-                >
-                  🖨️ 列印全部班級申請單
-                </button>
-                <button
-                  type="button"
-                  id="syncPickupDateApprovedBtn"
-                  class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition"
-                >
-                  此清單全數依申請數量核定
-                </button>
-              </div>
-            </div>
-            <div id="nestPickupApprovalList" class="space-y-3 max-h-96 overflow-y-auto pr-1">
-              <!-- 由 JS 動態渲染班級掃具項目與核定數量 -->
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 gap-2">
-            <div>
-              <h3 id="nestUnitsOverviewTitle" class="text-base sm:text-lg font-bold text-slate-900">各班級 / 處室 / 科別請領狀況（共 52 單位）</h3>
-              <p class="text-xs sm:text-sm text-slate-500">快速掌握哪些單位已完成請領及其累計請領件數</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 no-print">
-              <button
-                type="button"
-                id="filterNestAllBtn"
-                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white"
-              >
-                全部單位
-              </button>
-              <button
-                type="button"
-                id="filterNestAppliedBtn"
-                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200"
-              >
-                已請領
-              </button>
-              <button
-                type="button"
-                id="filterNestPendingBtn"
-                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200"
-              >
-                尚未請領
-              </button>
-              <button
-                type="button"
-                id="printAppliedUnitsBtn"
-                class="px-3 py-1.5 rounded-lg text-xs font-medium border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition"
-              >
-                🖨️ 列印已請領報表
-              </button>
-            </div>
-          </div>
-
-          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div class="flex-1 max-w-md">
-                <label for="hygieneUnitSelect" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
-                  選擇班級 / 處室 / 科別查看請領明細
-                </label>
-                <select
-                  id="hygieneUnitSelect"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                >
-                  <option value="">請選擇班級 / 處室 / 科別...</option>
-                </select>
-              </div>
-              <div id="hygieneUnitStatusBadge" class="text-xs sm:text-sm text-slate-500 font-medium">
-                尚未選擇任何單位
-              </div>
-            </div>
-          </div>
-
-          <!-- 點擊單位按鈕後顯示的請領明細總表區塊 -->
-          <div id="unitDetailSummaryCard" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/30 p-4 sm:p-5 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-emerald-100 pb-3">
-              <div>
-                <h4 id="unitDetailTitle" class="text-sm sm:text-base font-bold text-slate-900">單位請領明細總表</h4>
-                <p id="unitDetailSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 no-print self-start sm:self-auto">
-                <label id="unitDetailCompleteLabel" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-50 text-xs font-bold text-emerald-800 cursor-pointer select-none transition">
-                  <input type="checkbox" id="unitDetailCompleteCheckbox" class="rounded text-emerald-600 focus:ring-emerald-500" />
-                  <span>✅ 該單位全部申請單已領完結案</span>
-                </label>
-                <button
-                  type="button"
-                  id="printUnitDetailBtn"
-                  class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition"
-                >
-                  🖨️ 列印此班級報表
-                </button>
-                <button
-                  type="button"
-                  id="closeUnitDetailBtn"
-                  class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
-                >
-                  關閉明細
-                </button>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
-                    <th class="py-2.5 px-3 w-28">申請日期</th>
-                    <th class="py-2.5 px-3 w-24">申請人</th>
-                    <th class="py-2.5 px-4">掃地用具項目</th>
-                    <th class="py-2.5 px-3 w-24 text-right">申請數量</th>
-                    <th class="py-2.5 px-3 w-24 text-right">核定數量</th>
-                    <th class="py-2.5 px-3 w-36 text-center no-print">領取狀態勾選</th>
-                  </tr>
-                </thead>
-                <tbody id="unitDetailTableBody" class="divide-y divide-slate-100">
-                  <!-- 由 JS 動態渲染該班級/單位請領明細 -->
-                </tbody>
-                <tfoot id="unitDetailTableFoot" class="bg-emerald-50/70 border-t border-emerald-200 font-bold text-slate-900">
-                  <!-- 由 JS 動態渲染合計 -->
-                </tfoot>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 獨立模組子分頁：通關密語設定 -->
-      <div id="nest-subpanel-passcode-settings" class="nest-subpanel hidden space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-slate-900">🔐 通關密語設定（各班級 / 處室通關密碼狀態與變更回饋）</h3>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                各單位預設通關密碼為 <strong class="text-slate-800">0000</strong>；首次申請登入更改後將即時回饋顯示於此，衛生組亦可協助重設回 0000。
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 no-print">
-              <span id="passcodeChangedCountBadge" class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
-                已變更 0 / 52 單位
-              </span>
-              <select id="passcodeGradeFilter" aria-label="篩選年級或處室" class="rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="ALL">全部年級 / 處室</option>
-                <option value="GRADE_1">一年級</option>
-                <option value="GRADE_2">二年級</option>
-                <option value="GRADE_3">三年級</option>
-                <option value="OFFICE">處室 / 科別</option>
-              </select>
-              <select id="passcodeFeedbackFilter" class="rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="CHANGED">僅看已變更密碼單位</option>
-                <option value="ALL">顯示全部單位</option>
-                <option value="DEFAULT">僅看仍為預設 0000</option>
-              </select>
-              <button
-                type="button"
-                id="resetAllClassesPasscodeBtn"
-                class="px-3.5 py-1.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold shadow-2xs transition inline-flex items-center gap-1"
-              >
-                <span>🔄 重設全部班級為 0000</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 衛生組ㄉ窩進入密碼設定卡片 -->
-          <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs sm:text-sm font-bold text-emerald-900">🏠 衛生組ㄉ窩進入密碼設定</span>
-                <span id="hygieneNestPasscodeBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">預設密碼</span>
-              </div>
-              <p class="text-xs text-slate-600">
-                設定點擊頂部導覽列「🏠 衛生組ㄉ窩」時需驗證的管理密碼（預設為 <code class="px-1.5 py-0.5 rounded bg-white border border-emerald-200 font-mono text-emerald-800">nssivs305</code>），變更後立即同步跨裝置。
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
-              <div class="relative flex items-center">
-                <input
-                  type="password"
-                  id="hygieneNestPasscodeEditInput"
-                  maxlength="30"
-                  placeholder="輸入衛生組ㄉ窩密碼"
-                  class="w-44 sm:w-48 rounded-xl border border-emerald-300 bg-white pl-3 pr-12 py-1.5 font-mono text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-                <button
-                  type="button"
-                  id="toggleNestEditPassVisibilityBtn"
-                  class="absolute right-2 px-1.5 py-0.5 rounded text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100"
-                >
-                  顯示
-                </button>
-              </div>
-              <button
-                type="button"
-                id="saveHygieneNestPasscodeBtn"
-                class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition"
-              >
-                儲存密碼
-              </button>
-              <button
-                type="button"
-                id="resetHygieneNestPasscodeBtn"
-                class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition"
-              >
-                還原預設
-              </button>
-            </div>
-          </div>
-
-          <!-- 申請班級 / 處(科)室增列與刪減管理卡片 -->
-          <div class="rounded-xl border border-sky-200 bg-sky-50/40 p-4 space-y-3">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs sm:text-sm font-bold text-sky-900">🏫 申請班級 / 處(科)室名單管理（增列與刪減）</span>
-                  <span id="managedUnitsCountBadge" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-semibold">共 52 單位</span>
-                </div>
-                <p class="text-xs text-slate-600">
-                  可在此新增或刪除申請班級與處(科)室名稱（新單位預設通關密碼為 <strong>0000</strong>），變更後將即時同步反映至「📝 填寫申請單」的「申請班級/處(科)室」選單。
-                </p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
-                <input
-                  type="text"
-                  id="newUnitNameInput"
-                  maxlength="20"
-                  placeholder="輸入新班級或處室（如：一綜乙、圖書館）"
-                  class="w-56 sm:w-64 rounded-xl border border-sky-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                />
-                <button
-                  type="button"
-                  id="addUnitBtn"
-                  class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition inline-flex items-center gap-1"
-                >
-                  <span>＋ 增列單位</span>
-                </button>
-                <button
-                  type="button"
-                  id="toggleUnitListManagerBtn"
-                  class="px-3 py-1.5 rounded-xl border border-sky-300 bg-white hover:bg-sky-50 text-sky-800 text-xs sm:text-sm font-medium transition"
-                >
-                  展開刪減名單
-                </button>
-              </div>
-            </div>
-
-            <!-- 可展開的班級/處室標籤刪減面板 -->
-            <div id="unitListManagerPanel" class="hidden rounded-xl border border-sky-200 bg-white p-3.5 space-y-2.5 no-print">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                <span class="text-xs font-semibold text-slate-700">點擊單位右側「×」即可從申請選單中刪減該班級／處室（依下方年級篩選條件顯示）：</span>
-                <button
-                  type="button"
-                  id="restoreDefaultUnitsBtn"
-                  class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-700 transition"
-                >
-                  還原預設 52 單位
-                </button>
-              </div>
-              <div id="managedUnitsChipsContainer" class="flex flex-wrap gap-1.5 max-h-52 overflow-y-auto pr-1">
-                <!-- 由 JS 動態渲染可刪減之班級與處室標籤 -->
-              </div>
-            </div>
-          </div>
-
-          <div id="hygienePasscodeFeedbackList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 rounded-2xl border border-amber-200 bg-amber-50/30 p-4">
-            <!-- 由 JS 動態渲染各單位通關密碼狀態 -->
-          </div>
-        </div>
-      </div>
-
-      <!-- 獨立模組子分頁：公佈欄管理 -->
-      <div id="nest-subpanel-bulletin" class="nest-subpanel hidden space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-slate-900">📢 衛生組公佈欄與彈跳視窗設定</h3>
-              <p class="text-xs sm:text-sm text-slate-500">編輯公告內容並發佈，將即時同步顯示於「填寫申請單」頂部公佈欄</p>
-            </div>
-            <span id="bulletinPublishedTime" class="text-xs text-slate-500">預設公告</span>
-          </div>
-
-          <!-- 目前送出申請彈跳對話框文字預覽摘要 -->
-          <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-            <div class="space-y-0.5 min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-amber-800">🔔 送出申請後彈跳提醒對話框目前內容</span>
-                <span id="popupTextUpdatedBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">預設文字</span>
-              </div>
-              <p id="nestPopupMessagePreview" class="text-xs sm:text-sm font-medium text-slate-800 whitespace-pre-line break-words">請領時間為每週一、三、五的午休時段至衛生組領取</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0 no-print">
-              <button
-                type="button"
-                id="previewSubmitPopupBtn"
-                class="px-3 py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-50 text-xs font-medium text-amber-900 transition"
-              >
-                預覽彈跳框
-              </button>
-              <button
-                type="button"
-                id="editSubmitPopupInlineBtn"
-                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
-              >
-                開啟編輯視窗
-              </button>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <span class="text-xs font-semibold text-slate-600">反白文字套色：</span>
-            <button type="button" data-bulletin-color="#e11d48" class="bulletin-color-btn px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold">強調紅</button>
-            <button type="button" data-bulletin-color="#047857" class="bulletin-color-btn px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">衛生綠</button>
-            <button type="button" data-bulletin-color="#1d4ed8" class="bulletin-color-btn px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">重點藍</button>
-            <input type="color" id="bulletinCustomColorPicker" value="#e11d48" title="自訂文字顏色" class="w-7 h-7 rounded cursor-pointer border border-slate-300" />
-            <button type="button" id="clearBulletinSelectionColorBtn" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs text-slate-600 hover:bg-slate-50">清除選取色碼</button>
-          </div>
-
-          <textarea
-            id="hygieneNoticeTextarea"
-            rows="4"
-            placeholder="請輸入衛生組公告事項..."
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 leading-relaxed"
-          ></textarea>
-
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="publishBulletinBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-                發佈公告並同步
-              </button>
-              <button type="button" id="resetBulletinBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700">
-                還原預設公告
-              </button>
-              <button type="button" id="deleteBulletinBtn" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs sm:text-sm font-medium text-rose-700">
-                清空公告
-              </button>
-            </div>
-          </div>
-
-          <div class="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 space-y-1">
-            <div class="text-xs font-bold text-emerald-800">前台顯示預覽：</div>
-            <div id="hygieneBulletinDisplay" class="text-sm text-slate-800 whitespace-pre-line leading-relaxed"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 獨立模組子分頁：同步即時資料跨裝置同步設定 -->
-      <div id="nest-subpanel-realtime-sync" class="nest-subpanel hidden space-y-6">
-        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <!-- 頂部標題、連線狀態徽章與三個操作按鈕 -->
-          <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 border-b border-stone-200 pb-4">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2.5">
-                <h3 class="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-1.5">
-                  <span>🔥</span>
-                  <span>即時資料庫跨裝置同步設定</span>
-                </h3>
-                <span id="rtdbStatusBadge" class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200">
-                  尚未連線即時資料庫
-                </span>
-                <span id="rtdbHeaderLastSyncBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-500 border border-stone-200">
-                  <span>🕒 最後同步時間：</span>
-                  <strong id="rtdbHeaderLastSyncTime" class="font-mono font-semibold text-stone-700">--:--:--</strong>
-                </span>
-              </div>
-              <p class="text-xs sm:text-sm text-stone-500">
-                貼上專案設定 JSON（需包含 <code class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-700 font-mono text-xs">databaseURL</code>），即可透過 Realtime Database 進行跨裝置雙向資料即時同步與手動立即同步。
-              </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2.5 no-print shrink-0">
-              <button
-                type="button"
-                id="rtdbSaveEnableBtn"
-                class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5"
-              >
-                <span>✓ 儲存並啟用</span>
-              </button>
-              <button
-                type="button"
-                id="rtdbSyncNowBtn"
-                class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5"
-              >
-                <span>↻ 立即同步資料</span>
-              </button>
-              <button
-                type="button"
-                id="rtdbDisconnectBtn"
-                class="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-xs sm:text-sm font-semibold transition"
-              >
-                中斷連線
-              </button>
-            </div>
-          </div>
-
-          <!-- 左右雙欄設定區 -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <!-- 左側：設定 JSON 輸入區 -->
-            <div class="lg:col-span-8 space-y-2">
-              <label for="rtdbConfigTextarea" class="block text-xs sm:text-sm font-bold text-stone-800">
-                設定 JSON（支援直接貼上 Console 的 <code class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-700 font-mono text-xs">firebaseConfig</code> 物件或 JSON）
-              </label>
-              <textarea
-                id="rtdbConfigTextarea"
-                rows="8"
-                spellcheck="false"
-                placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "your-project.firebaseapp.com",
-  "databaseURL": "https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app",
-  "projectId": "your-project",
-  "storageBucket": "your-project.firebasestorage.app",
-  "messagingSenderId": "1234567890",
-  "appId": "1:1234567890:web:abcdef"
-}'
-                class="w-full rounded-2xl border border-stone-300 bg-stone-50/70 px-4 py-3 font-mono text-xs sm:text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 leading-relaxed"
-              >{
-  "apiKey": "AIzaSyCe-FldfFi4T5i_i-yOOn7rimP2DzV-CD0",
-  "authDomain": "ssivs-clean.firebaseapp.com",
-  "databaseURL": "https://ssivs-clean-default-rtdb.asia-southeast1.firebasedatabase.app",
-  "projectId": "ssivs-clean",
-  "storageBucket": "ssivs-clean.firebasestorage.app",
-  "messagingSenderId": "1063945906598",
-  "appId": "1:1063945906598:web:0486b0e97d453e9ca50767",
-  "measurementId": "G-9FPHKQCRX1"
-}</textarea>
-            </div>
-
-            <!-- 右側：資料同步節點路徑 (Path) 與連線資訊狀態卡片 -->
-            <div class="lg:col-span-4 space-y-3">
-              <div class="space-y-1.5">
-                <label for="rtdbSyncPathInput" class="block text-xs sm:text-sm font-bold text-stone-800">
-                  資料同步節點路徑（Path）
-                </label>
-                <input
-                  type="text"
-                  id="rtdbSyncPathInput"
-                  value="ssivs-clean"
-                  placeholder="例如：ssivs-clean"
-                  class="w-full rounded-2xl border border-stone-300 bg-stone-50/70 px-4 py-2.5 font-mono text-xs sm:text-sm font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                />
-                <p class="text-xs text-stone-500 leading-relaxed">
-                  所有使用相同 <code class="px-1 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-700 font-mono text-[11px]">databaseURL</code> 與節點路徑的裝置將即時共用同一份申請與設定資料。
-                </p>
-              </div>
-
-              <div class="rounded-2xl border border-stone-200 bg-stone-50/80 p-4 space-y-1.5 text-xs">
-                <div class="text-stone-700">
-                  目前同步引擎：<strong id="rtdbEngineLabel" class="text-stone-900">尚未啟用（單機模式）</strong>
-                </div>
-                <div class="text-stone-700">
-                  最後同步時間：<strong id="rtdbLastSyncTimeLabel" class="text-stone-900">--:--:--</strong>
-                </div>
-                <div id="rtdbActiveUrlLabel" class="font-mono text-[11px] text-emerald-700 break-all pt-0.5">
-                  尚未設定 databaseURL
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 子分頁 2：掃具數量統計總表（含各班級申請各掃具數量） -->
-      <div id="nest-subpanel-summary" class="nest-subpanel hidden space-y-6">
-        <!-- 總覽 KPI 卡片 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-xs font-medium text-slate-500">累計申請單數</p>
-            <p id="kpiTotalApplications" class="text-2xl font-bold text-slate-900 mt-1">0 筆</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-xs font-medium text-slate-500">已申請單位數</p>
-            <p id="kpiAppliedClasses" class="text-2xl font-bold text-emerald-700 mt-1">0 / 52 單位</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-xs font-medium text-slate-500">有請領之用具品項</p>
-            <p id="kpiActiveItems" class="text-2xl font-bold text-sky-700 mt-1">0 / 30 項</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p class="text-xs font-medium text-slate-500">全校用具請領總件數</p>
-            <p id="kpiGrandTotal" class="text-2xl font-bold text-amber-600 mt-1">0 件</p>
-          </div>
-        </div>
-
-        <!-- 模式切換與匯出工具列 -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">掃具數量統計總表</h2>
-              <p class="text-xs sm:text-sm text-slate-500">
-                僅將各申請單中已勾選「已領取」之項目數量納入統計總表（未勾選「未領取」之項目不計入統計）；可檢視「品項總表＋班級明細」或切換「班級×掃具交叉表」
-              </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 no-print">
-              <div class="inline-flex rounded-xl bg-slate-100 p-1">
-                <button
-                  type="button"
-                  id="viewModeItemSummary"
-                  class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-emerald-700 shadow-sm transition"
-                >
-                  品項總表＋班級明細
-                </button>
-                <button
-                  type="button"
-                  id="viewModeMatrix"
-                  class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-                >
-                  班級×掃具交叉表
-                </button>
-              </div>
-
-              <button
-                type="button"
-                id="printAllClassesReportBtn"
-                class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-medium transition flex items-center gap-1.5"
-              >
-                <span>🖨️ 列印各班級請領報表</span>
-              </button>
-
-              <button
-                type="button"
-                id="exportCsvBtn"
-                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium shadow-sm transition flex items-center gap-1.5"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                <span>匯出 CSV</span>
-              </button>
-
-              <button
-                type="button"
-                id="printSummaryBtn"
-                class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                </svg>
-                <span>列印報表</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 統計時間區間設定列 -->
-          <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 no-print">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs sm:text-sm font-bold text-slate-800">📅 統計時間區間：</span>
-              <span id="summaryDateRangeBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
-                全部日期
-              </span>
-            </div>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <div class="flex items-center gap-2">
-                <label for="summaryDateStart" class="text-xs font-semibold text-slate-600 shrink-0">自</label>
-                <input
-                  type="date"
-                  id="summaryDateStart"
-                  aria-label="統計起始日期"
-                  class="w-full sm:w-auto rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-              <div class="flex items-center gap-2">
-                <label for="summaryDateEnd" class="text-xs font-semibold text-slate-600 shrink-0">至</label>
-                <input
-                  type="date"
-                  id="summaryDateEnd"
-                  aria-label="統計結束日期"
-                  class="w-full sm:w-auto rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-              <button
-                type="button"
-                id="clearSummaryDateRangeBtn"
-                class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-medium text-slate-700 transition shrink-0"
-              >
-                全部日期
-              </button>
-            </div>
-          </div>
-
-          <!-- 視圖 A：掃地用具總量與各班級申請明細 -->
-          <div id="summaryItemView" class="space-y-4">
-            <!-- 各項目數量長條圖報表區塊 -->
-            <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-4">
-              <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                <div>
-                  <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-                    <span>📊 各項目數量長條圖報表</span>
-                    <span id="chartShownItemsBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">顯示 0 項</span>
-                  </h3>
-                  <p class="text-xs text-slate-500 mt-0.5">可依關鍵字、有數量條件或勾選指定用具項目篩選長條圖</p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 no-print">
-                  <input
-                    type="text"
-                    id="chartKeywordFilter"
-                    placeholder="搜尋編號或用具名稱..."
-                    class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-700 cursor-pointer select-none">
-                    <input type="checkbox" id="chartOnlyPositiveFilter" class="rounded text-emerald-600 focus:ring-emerald-500" />
-                    <span>只看有數量</span>
-                  </label>
-                  <button
-                    type="button"
-                    id="toggleChartItemSelectorBtn"
-                    class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50 text-xs sm:text-sm font-medium transition"
-                  >
-                    篩選項目（<span id="chartSelectedCountLabel">全部</span>）
-                  </button>
-                </div>
-              </div>
-
-              <!-- 可折疊的指定項目勾選面板 -->
-              <div id="chartItemSelectorPanel" class="hidden rounded-xl border border-emerald-200 bg-white p-3.5 space-y-3 no-print">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                  <span class="text-xs font-semibold text-slate-700">勾選要顯示於長條圖的掃地用具項目：</span>
-                  <div class="flex items-center gap-2">
-                    <button type="button" id="chartSelectAllBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
-                      全選
-                    </button>
-                    <button type="button" id="chartClearSelectionBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">
-                      清除勾選（改顯示全部）
-                    </button>
-                  </div>
-                </div>
-                <div id="chartItemCheckboxGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-52 overflow-y-auto pr-1">
-                  <!-- 由 JS 動態渲染項目勾選清單 -->
-                </div>
-              </div>
-
-              <!-- 長條圖呈現區 -->
-              <div id="itemBarChartContainer" class="rounded-xl border border-slate-200 bg-white p-4 space-y-3 max-h-[420px] overflow-y-auto">
-                <!-- 由 JS 動態渲染長條圖 -->
-              </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 no-print">
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="expandAllItemsBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
-                  全部展開班級明細
-                </button>
-                <button type="button" id="collapseAllItemsBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
-                  全部收合班級明細
-                </button>
-              </div>
-              <span class="text-xs text-slate-500">點擊各列按鈕可展開或收合該項用具的各班級請領數量</span>
-            </div>
-
-            <div class="overflow-x-auto rounded-xl border border-slate-200">
-              <table class="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr class="bg-slate-100/90 text-slate-700 text-xs sm:text-sm font-semibold border-b border-slate-200">
-                    <th class="py-3 px-3 w-16 text-center">項目</th>
-                    <th class="py-3 px-4">掃具名稱與領用說明</th>
-                    <th class="py-3 px-3 w-28 text-right">申請總量</th>
-                    <th class="py-3 px-3 w-32 text-center">申請單位數</th>
-                    <th class="py-3 px-4">各班級 / 處室 / 科別請領明細</th>
-                  </tr>
-                </thead>
-                <tbody id="itemSummaryTableBody" class="divide-y divide-slate-100">
-                  <!-- 由 JS 動態渲染 -->
-                </tbody>
-                <tfoot class="bg-emerald-50/70 border-t-2 border-emerald-200 font-bold text-slate-900">
-                  <tr>
-                    <td colspan="2" class="py-3 px-4 text-right">全校各用具請領總件數：</td>
-                    <td id="footerGrandTotal" class="py-3 px-3 text-right text-emerald-700 text-base">0</td>
-                    <td id="footerAppliedClasses" class="py-3 px-3 text-center text-xs text-slate-600">0 班</td>
-                    <td class="py-3 px-4 text-xs font-normal text-slate-500">即時彙整所有已送出申請單</td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          </div>
-
-          <!-- 視圖 B：班級 × 各項用具交叉矩陣表 -->
-          <div id="summaryMatrixView" class="hidden space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 no-print">
-              <div class="flex flex-wrap items-center gap-2">
-                <label for="matrixClassFilter" class="text-xs sm:text-sm font-medium text-slate-700">篩選班級：</label>
-                <select id="matrixClassFilter" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm">
-                  <option id="matrixAllUnitsOption" value="ALL">全部 52 個班級/單位</option>
-                  <option value="ONLY_APPLIED">僅顯示有申請的班級/單位</option>
-                </select>
-              </div>
-              <span class="text-xs text-slate-500">橫向可左右捲動檢視各項用具</span>
-            </div>
-
-            <div class="overflow-x-auto rounded-xl border border-slate-200 max-h-[65vh]">
-              <table id="matrixTable" class="w-full text-left border-collapse text-xs">
-                <thead id="matrixThead" class="bg-slate-100 text-slate-700 font-semibold sticky top-0 z-20">
-                  <!-- 由 JS 動態生成 -->
-                </thead>
-                <tbody id="matrixTbody" class="divide-y divide-slate-100">
-                  <!-- 由 JS 動態生成 -->
-                </tbody>
-                <tfoot id="matrixTfoot" class="bg-emerald-50 font-bold text-slate-900 sticky bottom-0 z-20 border-t-2 border-emerald-200">
-                  <!-- 由 JS 動態生成 -->
-                </tfoot>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 子分頁 3：申請紀錄明細 -->
-      <div id="nest-subpanel-records" class="nest-subpanel hidden space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-4">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">申請紀錄明細</h2>
-              <p class="text-xs sm:text-sm text-slate-500">檢視各筆申請單的日期、班級、申請人與請領細項，亦可進行刪除或重置資料</p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2.5 no-print">
-          <select id="recordClassFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm">
-            <option value="">所有班級/單位</option>
-          </select>
-          <input type="text" id="recordKeywordFilter" placeholder="搜尋申請人..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
-          <button
-            type="button"
-            id="resetAllDataBtn"
-            class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs sm:text-sm font-medium transition"
-          >
-            清空全部紀錄
-          </button>
-        </div>
-      </div>
-
-      <!-- 衛生組審核核定數量快速面板 -->
-      <div id="hygieneApprovalPanel" class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">衛生組核定數量審核區</h3>
-            <p class="text-xs text-slate-600">申請單位送出「申請數量」後，衛生組可於此調整「核定數量」（預設等於申請數量，並同步顯示於交叉表最右側）。</p>
-          </div>
-          <button
-            type="button"
-            id="syncAllApprovedBtn"
-            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition self-start sm:self-auto"
-          >
-            一鍵全數依申請數量核定
-          </button>
-        </div>
-        <div id="approvalEditorList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-          <!-- 由 JS 動態渲染各申請單的申請數量與核定數量 -->
-        </div>
-      </div>
-
-      <div id="recordsListContainer" class="space-y-4">
-        <!-- 由 JS 動態渲染申請紀錄卡片 -->
-      </div>
-          </div>
-
-          <div id="recordsListContainer" class="space-y-4">
-            <!-- 由 JS 動態渲染申請紀錄卡片 -->
-          </div>
-        </div>
-      </div>
-
-      <!-- 子分頁 4：掃具項目管理（增列 / 編輯 / 刪除） -->
-      <div id="nest-subpanel-items-manager" class="nest-subpanel hidden space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">掃具項目管理（增列、編輯與刪除）</h2>
-              <p class="text-xs sm:text-sm text-slate-500">
-                可在此新增、修改或刪除掃地用具項目；變更會即時同步至「填寫申請單」、「掃具數量統計總表」與「CSV 匯出」。
-              </p>
-            </div>
-            <button
-              type="button"
-              id="addCustomItemBtn"
-              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium shadow-sm transition flex items-center justify-center gap-1.5 self-start sm:self-auto"
-            >
-              <span>＋ 增列掃地用具</span>
-            </button>
-          </div>
-
-          <div class="overflow-x-auto rounded-xl border border-slate-200">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold border-b border-slate-200">
-                  <th class="py-3 px-2 w-12 text-center">排序</th>
-                  <th class="py-3 px-3 w-16 text-center">項目</th>
-                  <th class="py-3 px-3 w-20 text-center">圖示</th>
-                  <th class="py-3 px-4">用具名稱</th>
-                  <th class="py-3 px-4">領用備註</th>
-                  <th class="py-3 px-3 w-44 text-center">操作</th>
-                </tr>
-              </thead>
-              <tbody id="manageItemsTableBody" class="divide-y divide-slate-100 text-sm">
-                <!-- 由 JS 動態渲染可管理項目 -->
-              </tbody>
-            </table>
+        <!-- 首頁右下角：累計瀏覽人數與目前線上人數統計列 -->
+        <div class="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2.5 text-xs text-stone-600">
+          <div class="inline-flex flex-wrap items-center gap-3 px-4 py-2 rounded-2xl bg-stone-50 border border-stone-200/90 shadow-2xs self-end">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>目前線上人數：</span>
+              <strong id="homeOnlineCount" class="font-mono text-sm font-bold text-emerald-700">1</strong>
+              <span>人</span>
+            </span>
+            <span class="text-stone-300">|</span>
+            <span class="inline-flex items-center gap-1.5">
+              <span>👀 累計瀏覽人數：</span>
+              <strong id="homeTotalViewsCount" class="font-mono text-sm font-bold text-stone-900">1</strong>
+              <span>人次</span>
+            </span>
           </div>
         </div>
       </div>
@@ -2004,7 +797,11 @@
       rtdbPollTimer: null,
       rtdbIsApplyingRemote: false,
       rtdbPushTimer: null,
-      lastLocalMutatedAt: 0
+      lastLocalMutatedAt: 0,
+      visitorSessionId: '',
+      totalViewsCount: 0,
+      onlineUsersCount: 1,
+      presenceHeartbeatTimer: null
     };
 
     /**
@@ -2012,6 +809,114 @@
      * 2. 跨分頁與 Realtime Database 雲端雙向同步引擎
      * =========================================================================
      */
+    function getOrCreateVisitorSessionId() {
+      try {
+        let sid = sessionStorage.getItem('nssivs_clean_visitor_sid');
+        if (!sid) {
+          sid = `SID-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+          sessionStorage.setItem('nssivs_clean_visitor_sid', sid);
+        }
+        return sid;
+      } catch (_) {
+        if (!state.visitorSessionId) {
+          state.visitorSessionId = `SID-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+        }
+        return state.visitorSessionId;
+      }
+    }
+
+    function renderHomeVisitorCounters() {
+      const onlineEl = document.getElementById('homeOnlineCount');
+      const viewsEl = document.getElementById('homeTotalViewsCount');
+      if (onlineEl) onlineEl.textContent = String(Math.max(1, Number(state.onlineUsersCount) || 1));
+      if (viewsEl) viewsEl.textContent = String(Math.max(1, Number(state.totalViewsCount) || 1));
+    }
+
+    async function syncVisitorMetrics(incrementView = false) {
+      const sid = getOrCreateVisitorSessionId();
+      const now = Date.now();
+      const baseUrl = String(state.rtdbConfig?.databaseURL || '').trim().replace(/\/+$/, '');
+      const cleanPath = String(state.rtdbPath || DEFAULT_RTDB_PATH).trim().replace(/^\/+|\/+$/g, '') || 'ssivs-clean';
+
+      // 本機備援計數（單機或離線時亦能準確顯示）
+      let localViews = 0;
+      try {
+        localViews = parseInt(localStorage.getItem('nssivs_clean_local_views') || '0', 10) || 0;
+        if (incrementView) {
+          localViews += 1;
+          localStorage.setItem('nssivs_clean_local_views', String(localViews));
+        }
+      } catch (_) {
+        if (incrementView) localViews = (state.totalViewsCount || 0) + 1;
+      }
+      state.totalViewsCount = Math.max(state.totalViewsCount, localViews, 1);
+      state.onlineUsersCount = Math.max(state.onlineUsersCount, 1);
+      renderHomeVisitorCounters();
+
+      if (!state.rtdbConnected || !baseUrl) return;
+
+      const statsUrl = `${baseUrl}/${cleanPath}_visitor_stats.json`;
+      try {
+        const res = await fetch(statsUrl, { method: 'GET', cache: 'no-store' });
+        const data = res.ok ? (await res.json()) || {} : {};
+        const remoteViews = Math.max(0, Number(data.totalViews) || 0);
+        const nextViews = Math.max(remoteViews, localViews) + (incrementView ? 1 : 0);
+
+        const activeMap = (data.onlineSessions && typeof data.onlineSessions === 'object') ? { ...data.onlineSessions } : {};
+        // 清除超過 45 秒未更新心跳的離線工作階段
+        Object.keys(activeMap).forEach(k => {
+          if (now - Number(activeMap[k] || 0) > 45000) {
+            delete activeMap[k];
+          }
+        });
+        activeMap[sid] = now;
+
+        const onlineCount = Math.max(1, Object.keys(activeMap).length);
+        state.totalViewsCount = nextViews;
+        state.onlineUsersCount = onlineCount;
+        try {
+          localStorage.setItem('nssivs_clean_local_views', String(nextViews));
+        } catch (_) {}
+        renderHomeVisitorCounters();
+
+        await fetch(statsUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            totalViews: nextViews,
+            onlineSessions: activeMap,
+            updatedAt: now
+          })
+        });
+      } catch (_) {
+        // 若網路暫時中斷則維持目前顯示數值
+      }
+    }
+
+    function startVisitorHeartbeat() {
+      if (state.presenceHeartbeatTimer) {
+        clearInterval(state.presenceHeartbeatTimer);
+      }
+      syncVisitorMetrics(true);
+      state.presenceHeartbeatTimer = setInterval(() => {
+        syncVisitorMetrics(false);
+      }, 15000);
+
+      window.addEventListener('beforeunload', () => {
+        const sid = getOrCreateVisitorSessionId();
+        const baseUrl = String(state.rtdbConfig?.databaseURL || '').trim().replace(/\/+$/, '');
+        const cleanPath = String(state.rtdbPath || DEFAULT_RTDB_PATH).trim().replace(/^\/+|\/+$/g, '') || 'ssivs-clean';
+        if (state.rtdbConnected && baseUrl && sid) {
+          try {
+            fetch(`${baseUrl}/${cleanPath}_visitor_stats/onlineSessions/${encodeURIComponent(sid)}.json`, {
+              method: 'DELETE',
+              keepalive: true
+            });
+          } catch (_) {}
+        }
+      });
+    }
+
     function formatTimeNow() {
       const now = new Date();
       return now.toTimeString().slice(0, 8);
@@ -4376,6 +3281,7 @@
       renderHygienePasscodeFeedback();
       renderManagedItemsTable();
       renderRealtimeSyncPanel();
+      renderHomeVisitorCounters();
     }
 
     /**
@@ -5706,6 +4612,7 @@
       // 初始渲染並啟動每 5 秒雲端自動同步
       updateItemsSectionLockState();
       renderAllViews();
+      startVisitorHeartbeat();
       if (state.rtdbConnected && state.rtdbConfig?.databaseURL) {
         startRtdbStreamListener();
         pullRtdbDataNow(true);
