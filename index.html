@@ -263,24 +263,6 @@
             </div>
           </button>
         </div>
-
-        <!-- 首頁右下角：線上人數與累計瀏覽人數統計列 -->
-        <div class="pt-3 border-t border-stone-200/70 flex flex-wrap items-center justify-end gap-2.5 text-xs text-stone-600">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50/90 border border-emerald-200/80 text-emerald-900 font-medium">
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span>線上心跳人數：</span>
-            <strong id="homeOnlineUsersCount" class="font-bold text-emerald-700 font-mono">1</strong>
-            <span>人</span>
-          </div>
-          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100/90 border border-stone-200/80 text-stone-700 font-medium">
-            <span>👀 累計瀏覽人數：</span>
-            <strong id="homeTotalViewsCount" class="font-bold text-stone-900 font-mono">1</strong>
-            <span>人次</span>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -2022,11 +2004,7 @@
       rtdbPollTimer: null,
       rtdbIsApplyingRemote: false,
       rtdbPushTimer: null,
-      lastLocalMutatedAt: 0,
-      visitorSessionId: `V-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      totalViewsCount: 1,
-      onlineUsersCount: 1,
-      presenceHeartbeatTimer: null
+      lastLocalMutatedAt: 0
     };
 
     /**
@@ -2582,85 +2560,6 @@
       state.rtdbConnected = false;
       renderRealtimeSyncPanel();
       showToast('已中斷即時資料庫連線，目前切換為單機模式', 'warning');
-    }
-
-    /**
-     * 瀏覽人數與線上人數即時追蹤與畫面更新
-     */
-    function renderVisitorStats() {
-      const onlineEl = document.getElementById('homeOnlineUsersCount');
-      const viewsEl = document.getElementById('homeTotalViewsCount');
-      if (onlineEl) onlineEl.textContent = String(Math.max(1, state.onlineUsersCount || 1));
-      if (viewsEl) viewsEl.textContent = String(Math.max(1, state.totalViewsCount || 1));
-    }
-
-    function getRtdbVisitorEndpoint() {
-      const baseUrl = String(state.rtdbConfig?.databaseURL || '').trim().replace(/\/+$/, '');
-      const cleanPath = String(state.rtdbPath || DEFAULT_RTDB_PATH).trim().replace(/^\/+|\/+$/g, '');
-      if (!baseUrl) return '';
-      return cleanPath ? `${baseUrl}/${cleanPath}_stats.json` : `${baseUrl}/cleaning_supplies_stats.json`;
-    }
-
-    async function syncVisitorStatsNow(incrementView = false) {
-      const now = Date.now();
-      const onlineTimeoutMs = 45000;
-      const endpoint = getRtdbVisitorEndpoint();
-
-      if (!endpoint || !state.rtdbConnected) {
-        if (incrementView) {
-          const localViews = (parseInt(localStorage.getItem('nssivs_local_total_views') || '0', 10) || 0) + 1;
-          try { localStorage.setItem('nssivs_local_total_views', String(localViews)); } catch (_) {}
-          state.totalViewsCount = localViews;
-        }
-        state.onlineUsersCount = 1;
-        renderVisitorStats();
-        return;
-      }
-
-      try {
-        const resGet = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
-        let data = {};
-        if (resGet.ok) {
-          const parsed = await resGet.json();
-          if (parsed && typeof parsed === 'object') data = parsed;
-        }
-
-        const prevTotal = Math.max(0, Number(data.totalViews) || 0);
-        const nextTotal = incrementView ? prevTotal + 1 : Math.max(1, prevTotal);
-        const sessions = (data.sessions && typeof data.sessions === 'object') ? { ...data.sessions } : {};
-
-        Object.keys(sessions).forEach(sid => {
-          if (now - Number(sessions[sid] || 0) > onlineTimeoutMs) {
-            delete sessions[sid];
-          }
-        });
-        sessions[state.visitorSessionId] = now;
-
-        const nextPayload = {
-          totalViews: nextTotal,
-          sessions
-        };
-
-        await fetch(endpoint, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(nextPayload)
-        });
-
-        state.totalViewsCount = nextTotal;
-        state.onlineUsersCount = Math.max(1, Object.keys(sessions).length);
-        renderVisitorStats();
-      } catch (_) {
-        renderVisitorStats();
-      }
-    }
-
-    function startVisitorTracking() {
-      syncVisitorStatsNow(true);
-      if (state.presenceHeartbeatTimer) clearInterval(state.presenceHeartbeatTimer);
-      state.presenceHeartbeatTimer = setInterval(() => {
-        syncVisitorStatsNow(false);
-      }, 15000);
     }
 
     /**
@@ -5807,7 +5706,6 @@
       // 初始渲染並啟動每 5 秒雲端自動同步
       updateItemsSectionLockState();
       renderAllViews();
-      startVisitorTracking();
       if (state.rtdbConnected && state.rtdbConfig?.databaseURL) {
         startRtdbStreamListener();
         pullRtdbDataNow(true);
